@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import meow from 'meow';
 
-import { TypeCheckError } from './errors/index.ts';
+import { TypeCheckError, TyproofError } from './errors/index.ts';
 import type { CheckResult } from './runtime/index.ts';
 import { formatGroupResult, formatSummary, summary } from './runtime/index.ts';
 import { typroof } from './typroof.ts';
@@ -87,9 +87,11 @@ try {
     checkFiles: checkFiles?.length ? checkFiles : undefined,
   });
 } catch (error) {
-  if (!(error instanceof TypeCheckError)) throw error;
+  // Anything else is a bug, of Typroof or of a plugin, and keeps its stack trace
+  if (!(error instanceof TyproofError)) throw error;
 
-  error.messages.forEach((message) => console.log(message));
+  if (error instanceof TypeCheckError) error.messages.forEach((message) => console.log(message));
+  else console.error(`Error: ${error.message}`);
   process.exit(1);
 }
 const finishedAt = new Date();

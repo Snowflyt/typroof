@@ -27,6 +27,7 @@ export interface TyproofOptions extends Config {
  * @param options Options for checking the type test files.
  * @returns
  *
+ * @throws {TyproofError} If there is a problem with the project, config, or plugins.
  * @throws {TypeCheckError} If the type check fails.
  */
 export async function typroof(options: TyproofOptions = {}): Promise<CheckResult[]> {

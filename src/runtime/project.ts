@@ -5,6 +5,7 @@ import * as ts from 'typescript';
 
 import { builtinAnalyzers, getExpectSymbol } from '../assertions/assert.ts';
 import type { Analyzer } from '../assertions/matcher.ts';
+import { TyproofError } from '../errors/index.ts';
 import type { Plugin } from '../plugin.ts';
 import { blue, cyan, gray, green, red, yellow } from '../utils/colors.ts';
 
@@ -126,7 +127,7 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
     if (plugin.analyzers)
       for (const [tag, analyzer] of Object.entries(plugin.analyzers)) {
         if (analyzers.has(tag))
-          throw new Error(
+          throw new TyproofError(
             pluginNames.has(tag) ?
               `Plugins '${pluginNames.get(tag)}' and '${plugin.name}' both define the matcher '${tag}'`
             : `Plugin '${plugin.name}' defines the matcher '${tag}', which is built in`,
@@ -138,8 +139,10 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
   // Parse tsconfig.json
   const configFile = ts.readConfigFile(tsConfigFilePath, (fileName) => ts.sys.readFile(fileName));
   if (configFile.error)
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string
-    throw new Error(`Error reading tsconfig.json: ${String(configFile.error.messageText)}`);
+    throw new TyproofError(
+      `Cannot read "${tsConfigFilePath}": ` +
+        ts.flattenDiagnosticMessageText(configFile.error.messageText, '\n'),
+    );
 
   const parsedConfig = ts.parseJsonConfigFileContent(
     configFile.config,
@@ -151,7 +154,7 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
   // Find test files
   const testFilePaths = globSync(testFileGlobs, { cwd, absolute: true, ignore: 'node_modules/**' });
   if (testFilePaths.length === 0)
-    throw new Error(`No test files match ${JSON.stringify(testFileGlobs)} in "${cwd}"`);
+    throw new TyproofError(`No test files match ${JSON.stringify(testFileGlobs)} in "${cwd}"`);
 
   const checkFilePaths =
     !check ? []
@@ -159,7 +162,7 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
       globSync(checkFilesGlob, { cwd, absolute: true, ignore: 'node_modules/**' })
     : testFilePaths;
   if (check && checkFilesGlob && checkFilesGlob.length > 0 && checkFilePaths.length === 0)
-    throw new Error(`No files to check match ${JSON.stringify(checkFilesGlob)} in "${cwd}"`);
+    throw new TyproofError(`No files to check match ${JSON.stringify(checkFilesGlob)} in "${cwd}"`);
 
   // Create program
   // Declaration files listed in tsconfig.json (e.g., `global.d.ts`) may declare globals used by

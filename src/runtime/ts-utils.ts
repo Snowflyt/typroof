@@ -1,5 +1,7 @@
 import * as ts from 'typescript';
 
+import { TyproofError } from '../errors/index.ts';
+
 /**
  * Gets exported symbols from a module.
  *
@@ -22,7 +24,7 @@ export function getExportedSymbols<SymbolName extends string>({
 }): Record<SymbolName, ts.Symbol> {
   // A module only has symbols once some file of the program imports it
   const sourceFile = program.getSourceFile(modulePath);
-  if (!sourceFile) throw new Error(`No file in the program imports "${modulePath}"`);
+  if (!sourceFile) throw new TyproofError(`No file in the program imports "${modulePath}"`);
 
   const moduleSymbol = typeChecker.getSymbolAtLocation(sourceFile);
   if (!moduleSymbol) throw new Error(`Cannot find module symbol for "${modulePath}"`);
