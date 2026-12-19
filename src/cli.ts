@@ -1,13 +1,10 @@
 #!/usr/bin/env node
 import meow from 'meow';
 
-import { loadConfig } from './config-helpers.ts';
-import {
-  createTyproofProject,
-  formatGroupResult,
-  formatSummary,
-  summary,
-} from './runtime/index.ts';
+import { TypeCheckError } from './errors/index.ts';
+import type { CheckResult } from './runtime/index.ts';
+import { formatGroupResult, formatSummary, summary } from './runtime/index.ts';
+import { typroof } from './typroof.ts';
 
 const cli = meow(
   `
@@ -76,25 +73,25 @@ const cli = meow(
   },
 );
 
-const cwd = cli.input[0] ?? process.cwd();
-const { config: configPath, files: testFiles, project: tsConfigFilePath } = cli.flags;
-
-const project = createTyproofProject({
-  ...(await loadConfig({ cwd, configPath })),
-  cwd,
-  ...(testFiles && testFiles.length > 0 && { testFiles }),
-  ...(tsConfigFilePath && { tsConfigFilePath }),
-  ...(cli.flags.check && { check: true }),
-  ...(cli.flags.checkFiles &&
-    cli.flags.checkFiles.length > 0 && { checkFiles: cli.flags.checkFiles }),
-});
+const { checkFiles, config, files: testFiles, project: tsConfigFilePath } = cli.flags;
 
 const startedAt = new Date();
-// Program-wide errors (e.g., in tsconfig.json) are reported for every file, so deduplicate them
-const typeCheckMessages = new Set(project.checkFiles.flatMap(project.performTypeCheck));
-typeCheckMessages.forEach((message) => console.log(message));
-if (typeCheckMessages.size > 0) process.exit(1);
-const results = project.testFiles.map(project.checkTestFile);
+let results: CheckResult[];
+try {
+  results = await typroof({
+    cwd: cli.input[0] ?? process.cwd(),
+    config,
+    testFiles: testFiles?.length ? testFiles : undefined,
+    tsConfigFilePath,
+    check: cli.flags.check || undefined,
+    checkFiles: checkFiles?.length ? checkFiles : undefined,
+  });
+} catch (error) {
+  if (!(error instanceof TypeCheckError)) throw error;
+
+  error.messages.forEach((message) => console.log(message));
+  process.exit(1);
+}
 const finishedAt = new Date();
 
 for (const result of results) {

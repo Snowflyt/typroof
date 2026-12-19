@@ -389,7 +389,7 @@ console.log(
 
 ### API Options
 
-The `typroof()` function accepts the same options available in the configuration file, plus an additional `cwd` option:
+The `typroof()` function accepts the same options available in the configuration file, plus the `cwd` and `config` options:
 
 ```typescript
 // Run with custom options
@@ -398,17 +398,20 @@ const results = await typroof({
   testFiles: ['src/**/*.proof.ts'],
   compilerOptions: { strictNullChecks: true },
   plugins: [],
-  // Additional API-only option
+  // Additional API-only options
   cwd: '/path/to/project', // Custom working directory
+  config: 'typroof.ci.config.ts', // Custom config file, or `false` to not load one
 });
 ```
 
 The `cwd` option sets the base directory for:
 
-- Finding the default `tsconfig.json` file (`${cwd}/tsconfig.json`).
-- Resolving relative paths in your configuration.
+- Finding the config file (`${cwd}/typroof.config.ts` etc.) and the default `tsconfig.json` file (`${cwd}/tsconfig.json`).
+- Resolving relative paths and globs in the options and in your configuration.
 
 If not provided, `cwd` defaults to `process.cwd()`.
+
+An option given to `typroof()` takes priority over the same option in the config file. `plugins` is the exception: they are added to the plugins of the config file.
 
 ## Plugin API & How It Works
 

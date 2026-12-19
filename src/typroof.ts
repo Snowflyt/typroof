@@ -5,21 +5,41 @@ import type { CheckResult } from './runtime/index.ts';
 import { createTyproofProject } from './runtime/index.ts';
 
 /**
- * Check all type test files in the current working directory.
+ * Options of {@linkcode typroof}. Those it shares with the config file take priority over the
+ * config file, except `plugins`, which are added to the plugins of the config file.
+ */
+export interface TyproofOptions extends Config {
+  /**
+   * The directory to run in: the config file and `tsconfig.json` are looked for here, and relative
+   * paths and globs are resolved against it.
+   * @default process.cwd()
+   */
+  cwd?: string;
+  /**
+   * The path to the config file, or `false` to not load one.
+   * @default The `typroof.config.{ts,mts,cts,js,mjs,cjs}` file in `cwd`, if there is one
+   */
+  config?: string | false;
+}
+
+/**
+ * Check all type test files of a project.
  * @param options Options for checking the type test files.
  * @returns
  *
  * @throws {TypeCheckError} If the type check fails.
  */
-export async function typroof(options?: Config & { cwd?: string }): Promise<CheckResult[]> {
-  const cwd = options?.cwd ?? process.cwd();
+export async function typroof(options: TyproofOptions = {}): Promise<CheckResult[]> {
+  const { config: configPath, cwd = process.cwd(), ...overrides } = options;
 
-  const config = await loadConfig({ cwd });
+  const config = configPath === false ? {} : await loadConfig({ cwd, configPath });
   const project = createTyproofProject({
     ...config,
-    ...options,
+    ...(Object.fromEntries(
+      Object.entries<unknown>(overrides).filter(([, value]) => value !== undefined),
+    ) as Partial<Config>),
     cwd,
-    plugins: (config.plugins ?? []).concat(options?.plugins ?? []),
+    plugins: (config.plugins ?? []).concat(overrides.plugins ?? []),
   });
 
   // Program-wide errors (e.g., in tsconfig.json) are reported for every file, so deduplicate them
