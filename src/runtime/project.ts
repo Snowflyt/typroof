@@ -125,6 +125,8 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
   const testFilePaths = testFilePatterns.flatMap((pattern) =>
     globSync(pattern, { cwd, absolute: true, ignore: 'node_modules/**' }),
   );
+  if (testFilePaths.length === 0)
+    throw new Error(`No test files match ${JSON.stringify(testFileGlobs)} in "${cwd}"`);
 
   let checkFilePaths: readonly string[] = [];
   if (check) {
@@ -136,6 +138,8 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
         ignore: 'node_modules/**',
       });
   }
+  if (check && checkFilesGlob && checkFilesGlob.length > 0 && checkFilePaths.length === 0)
+    throw new Error(`No files to check match ${JSON.stringify(checkFilesGlob)} in "${cwd}"`);
 
   // Create program
   // Declaration files listed in tsconfig.json (e.g., `global.d.ts`) may declare globals used by

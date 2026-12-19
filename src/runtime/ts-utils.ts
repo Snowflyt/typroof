@@ -20,21 +20,9 @@ export function getExportedSymbols<SymbolName extends string>({
   modulePath: string;
   symbolNames: readonly SymbolName[];
 }): Record<SymbolName, ts.Symbol> {
-  // Get or create the source file for this module
-  let sourceFile = program.getSourceFile(modulePath);
-  if (!sourceFile) {
-    // If the file isn't already in the program, create it
-    const fileContent = ts.sys.readFile(modulePath);
-    if (!fileContent) {
-      throw new Error(`Could not read file: ${modulePath}`);
-    }
-    sourceFile = ts.createSourceFile(
-      modulePath,
-      fileContent,
-      program.getCompilerOptions().target || ts.ScriptTarget.Latest,
-      true,
-    );
-  }
+  // A module only has symbols once some file of the program imports it
+  const sourceFile = program.getSourceFile(modulePath);
+  if (!sourceFile) throw new Error(`No file in the program imports "${modulePath}"`);
 
   // Find the exported symbols
   const moduleSymbol = typeChecker.getSymbolAtLocation(sourceFile);
