@@ -94,7 +94,7 @@ export interface TyproofProjectOptions {
  *   console.log();
  * }
  * console.log(
- *   formatSummary({ groups: results.map((r) => r.rootGroupResult), startedAt, finishedAt }),
+ *   formatSummary({ groups: checkResults.map((r) => r.rootGroupResult), startedAt, finishedAt }),
  * );
  * ```
  */
