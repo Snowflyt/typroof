@@ -24,15 +24,12 @@ export function getExportedSymbols<SymbolName extends string>({
   const sourceFile = program.getSourceFile(modulePath);
   if (!sourceFile) throw new Error(`No file in the program imports "${modulePath}"`);
 
-  // Find the exported symbols
   const moduleSymbol = typeChecker.getSymbolAtLocation(sourceFile);
   if (!moduleSymbol) throw new Error(`Cannot find module symbol for "${modulePath}"`);
 
   const exports = typeChecker.getExportsOfModule(moduleSymbol);
 
-  // Create result object
   const result: Record<string, ts.Symbol> = {};
-
   for (const name of symbolNames) {
     const symbol = exports.find((s) => s.name === name);
     if (!symbol) throw new Error(`Cannot find exported symbol \`${name}\` in "${modulePath}"`);
@@ -74,7 +71,8 @@ export const isInvocationOf = (
  */
 export const getAncestors = (node: ts.Node): ts.Node[] => {
   const ancestors: ts.Node[] = [];
-  let current: any = node.parent;
+  // `parent` is typed as always present, but the source file has none
+  let current = node.parent as ts.Node | undefined;
   while (current) {
     ancestors.push(current);
     current = current.parent;

@@ -110,28 +110,25 @@ export const checkAnalyzeResult = ({
           try {
             analyzer(actual, expectedType, meta);
           } catch (error) {
-            if (typeof error === 'string') {
-              const { character, line } = sourceFile.getLineAndCharacterOfPosition(
-                actualNode.getStart(sourceFile),
-              );
-              const assertionResult: AssertionResultFail = {
-                pass: false,
-                assertion,
-                filePathname: rootGroup.description,
-                errorLineNumber: line + 1,
-                errorColumnNumber: character + 1,
-                errorMessage: error,
-              };
-              testResult.assertionResults.push(assertionResult);
-              continue;
-            } else {
-              throw error;
-            }
+            // Analyzers report a failed assertion by throwing its message as a string
+            if (typeof error !== 'string') throw error;
+
+            const { character, line } = sourceFile.getLineAndCharacterOfPosition(
+              actualNode.getStart(sourceFile),
+            );
+            testResult.assertionResults.push({
+              pass: false,
+              assertion,
+              filePathname: rootGroup.description,
+              errorLineNumber: line + 1,
+              errorColumnNumber: character + 1,
+              errorMessage: error,
+            });
+            continue;
           }
         }
 
-        const assertionResult: AssertionResultPass = { pass: true, assertion };
-        testResult.assertionResults.push(assertionResult);
+        testResult.assertionResults.push({ pass: true, assertion });
       }
 
       group.children.push(testResult);

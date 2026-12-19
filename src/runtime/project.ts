@@ -97,7 +97,7 @@ export interface TyproofProjectOptions {
  * );
  * ```
  */
-export function createTyproofProject(options?: TyproofProjectOptions): TyproofProject {
+export function createTyproofProject(options: TyproofProjectOptions = {}): TyproofProject {
   const {
     check = false,
     checkFiles: checkFilesGlob,
@@ -105,10 +105,10 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
     cwd = process.cwd(),
     testFiles: testFileGlobs = ['**/*.proof.{ts,tsx}', 'proof/**/*.{ts,tsx}'],
     tsConfigFilePath = path.join(process.cwd(), 'tsconfig.json'),
-  } = options || {};
+  } = options;
 
   // Parse tsconfig.json
-  const configFile = ts.readConfigFile(tsConfigFilePath, (path) => ts.sys.readFile(path));
+  const configFile = ts.readConfigFile(tsConfigFilePath, (fileName) => ts.sys.readFile(fileName));
   if (configFile.error)
     // eslint-disable-next-line @typescript-eslint/no-base-to-string
     throw new Error(`Error reading tsconfig.json: ${String(configFile.error.messageText)}`);
@@ -121,23 +121,15 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
   );
 
   // Find test files
-  const testFilePatterns = Array.isArray(testFileGlobs) ? testFileGlobs : [testFileGlobs];
-  const testFilePaths = testFilePatterns.flatMap((pattern) =>
-    globSync(pattern, { cwd, absolute: true, ignore: 'node_modules/**' }),
-  );
+  const testFilePaths = globSync(testFileGlobs, { cwd, absolute: true, ignore: 'node_modules/**' });
   if (testFilePaths.length === 0)
     throw new Error(`No test files match ${JSON.stringify(testFileGlobs)} in "${cwd}"`);
 
-  let checkFilePaths: readonly string[] = [];
-  if (check) {
-    checkFilePaths = testFilePaths;
-    if (checkFilesGlob && checkFilesGlob.length > 0)
-      checkFilePaths = globSync(checkFilesGlob as string | string[], {
-        cwd,
-        absolute: true,
-        ignore: 'node_modules/**',
-      });
-  }
+  const checkFilePaths =
+    !check ? []
+    : checkFilesGlob && checkFilesGlob.length > 0 ?
+      globSync(checkFilesGlob, { cwd, absolute: true, ignore: 'node_modules/**' })
+    : testFilePaths;
   if (check && checkFilesGlob && checkFilesGlob.length > 0 && checkFilePaths.length === 0)
     throw new Error(`No files to check match ${JSON.stringify(checkFilesGlob)} in "${cwd}"`);
 

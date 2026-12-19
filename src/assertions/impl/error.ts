@@ -49,7 +49,6 @@ export const registerToError = () => {
       const statementEnd = statement.getEnd();
       const statementText = sourceText.substring(statementStart, statementEnd);
 
-      // Track all potential comment positions
       const commentPositions: { start: number; end: number }[] = [
         ...leadingComments.map((c) => ({ start: c.pos, end: c.end })),
       ];
@@ -87,7 +86,6 @@ export const registerToError = () => {
         pos++;
       }
 
-      // Check all comment positions for @ts-expect-error
       for (const { end, start } of commentPositions) {
         const commentText = sourceText.substring(start, end);
         if (commentText.includes('@ts-expect-error')) {
@@ -103,10 +101,9 @@ export const registerToError = () => {
       return false;
     };
 
-    // Check if error is triggered either by diagnostic or @ts-expect-error
     const triggeredError = !!diagnostic || findTSExpectError();
 
-    if (not ? triggeredError : !triggeredError) {
+    if (triggeredError === not) {
       const actualText = bold(actual.text);
       throw (
         `Expect ${actualText} ${not ? 'not ' : ''}to trigger error, ` +

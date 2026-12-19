@@ -127,18 +127,10 @@ export function formatSummary(options: {
     ' ' +
     gray(`(${testCount})`) +
     '\n';
-  if (startedAt) {
-    const startAtRepresentation =
-      String(startedAt.getHours()).padStart(2, '0') +
-      ':' +
-      String(startedAt.getMinutes()).padStart(2, '0') +
-      ':' +
-      String(startedAt.getSeconds()).padStart(2, '0');
-    result += dim('   Start at  ') + startAtRepresentation + '\n';
-  }
+  // `toTimeString()` starts with the local time as HH:MM:SS
+  if (startedAt) result += dim('   Start at  ') + startedAt.toTimeString().slice(0, 8) + '\n';
   if (startedAt && finishedAt)
-    result +=
-      dim('   Duration  ') + String(Math.round(finishedAt.getTime() - startedAt.getTime())) + 'ms';
+    result += dim('   Duration  ') + (finishedAt.getTime() - startedAt.getTime()) + 'ms';
 
   return result;
 }

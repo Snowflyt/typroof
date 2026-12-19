@@ -79,7 +79,7 @@ const cli = meow(
   },
 );
 
-const cwd = cli.input.length > 0 ? cli.input[0]! : process.cwd();
+const cwd = cli.input[0] ?? process.cwd();
 const { config: configPath, files: testFiles, project: tsConfigFilePath } = cli.flags;
 
 registerBuiltinAnalyzers();
