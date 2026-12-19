@@ -413,6 +413,22 @@ If not provided, `cwd` defaults to `process.cwd()`.
 
 An option given to `typroof()` takes priority over the same option in the config file. `plugins` is the exception: they are added to the plugins of the config file.
 
+### Errors
+
+`typroof()` throws a `TyproofError` for a problem with the project it runs on, e.g., a config file that cannot be found, or no test file matching `testFiles`. When type checking is enabled and fails, the error is a `TypeCheckError` (a `TyproofError`) with the formatted diagnostics in `messages`:
+
+```typescript
+import typroof, { TypeCheckError, TyproofError } from 'typroof';
+
+try {
+  await typroof({ check: true });
+} catch (error) {
+  if (error instanceof TypeCheckError) error.messages.forEach((message) => console.log(message));
+  else if (error instanceof TyproofError) console.error(error.message);
+  else throw error;
+}
+```
+
 ## Plugin API & How It Works
 
 Typroof supports plugins to extend its functionality with custom matchers. The plugin system allows you to:
