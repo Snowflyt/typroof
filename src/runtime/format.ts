@@ -109,7 +109,8 @@ export function formatSummary(options: {
   result +=
     dim(' Test Files  ') +
     (testFileFailed > 0 ?
-      bold(red(testFileFailed + ' failed')) + (groups.length - testFileFailed > 0 ? ' | ' : '')
+      bold(red(testFileFailed + ' failed')) +
+      (groups.length - testFileFailed > 0 ? ' ' + gray('|') + ' ' : '')
     : '') +
     (groups.length - testFileFailed > 0 ?
       bold(green(groups.length - testFileFailed + ' passed'))
