@@ -28,7 +28,7 @@ export const registerToStrictCover = () => {
     const actualType = bold(typeChecker.typeToString(actual.type));
 
     throw (
-      `Expect ${actualText} (${actualType}) ${not ? 'not ' : ''}to strict cover ${expectedType}, ` +
+      `Expect ${actualText} (${actualType}) ${not ? 'not ' : ''}to strictly cover ${expectedType}, ` +
       `but ${not ? 'it does' : 'it does not'}.`
     );
   });

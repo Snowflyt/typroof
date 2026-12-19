@@ -29,7 +29,7 @@ export const registerToStrictExtend = () => {
 
     throw (
       `Expect ${actualText} (${actualType}) ${not ? 'not ' : ''}to ` +
-      `strict extend ${expectedType}, ` +
+      `strictly extend ${expectedType}, ` +
       `but ${not ? 'it does' : 'it does not'}.`
     );
   });
