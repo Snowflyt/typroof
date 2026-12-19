@@ -14,10 +14,12 @@ import { createTyproofProject } from './runtime/index.ts';
 export async function typroof(options?: Config & { cwd?: string }): Promise<CheckResult[]> {
   const cwd = options?.cwd ?? process.cwd();
 
+  const config = await loadConfig({ cwd });
   const project = createTyproofProject({
-    ...(await loadConfig({ cwd })),
+    ...config,
     ...options,
     cwd,
+    plugins: (config.plugins ?? []).concat(options?.plugins ?? []),
   });
 
   // Program-wide errors (e.g., in tsconfig.json) are reported for every file, so deduplicate them

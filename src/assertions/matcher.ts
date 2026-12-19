@@ -25,8 +25,6 @@ export interface Match<Tag extends keyof ValidatorRegistry, T = never> {
  */
 export const match = <Tag extends keyof ValidatorRegistry, T = never>() => ({}) as Match<Tag, T>;
 
-export const analyzers = new Map<string, Analyzer>();
-
 interface Actual {
   /**
    * The text of the type. For example, if `expect<Capitalize<'foo'>>()`,
@@ -87,33 +85,11 @@ export interface AnalyzerMeta {
 
 /**
  * An analyzer function.
- */
-export type Analyzer = (
-  /**
-   * The type passed to `expect`. For example, if `expect<T>()` is called, then `actual` is `T`.
-   */
-  actual: Actual,
-  /**
-   * The type argument passed to the matcher. For example, if the method is
-   * `expect<T>().to(equal<U>)`, then `expectedType` is `U`.
-   */
-  expectedType: ts.Type,
-  /**
-   * Meta data of the analyzer function.
-   */
-  meta: AnalyzerMeta,
-) => void;
-
-/**
- * Register an analyzer.
- * @param tag The matcher tag.
- * @param analyzer The analyzer function.
- * @private
  *
  * @example
  * ```typescript
- * import { match } from 'typroof/plugin';
- * import type { Actual, Expected, Validator } from 'typroof/plugin';
+ * import { bold, match } from 'typroof/plugin';
+ * import type { Actual, Analyzer, Expected, Validator } from 'typroof/plugin';
  *
  * // `equal` is a matcher that takes a type argument.
  * // If no argument is needed, you can simply use `match<'matcherName'>()`
@@ -151,30 +127,38 @@ export type Analyzer = (
  * // In the last case `meta.validationResult` is the `ts.Type` of `SomeType`, e.g., `error`
  * // returns `ToAnalyze<never>`, so it is a `ts.Type` object representing `never`.
  * //
- * // A plugin lists its analyzers in `Plugin.analyzers` instead of calling `registerAnalyzer`.
- * registerAnalyzer('equal', (actual, expected, { not, typeChecker }) => {
+ * // A plugin lists its analyzers in `Plugin.analyzers` under the name of the matcher.
+ * export const equalAnalyzer: Analyzer = (actual, expected, { not, typeChecker }) => {
  *   // Here `equal` is a type level only assertion, so we just need to report the error.
  *   // But you can do anything you want here, e.g., `error` checks if the type emits an
  *   // error. The third argument provides necessary metadata for you to achieve almost
  *   // anything you can via TypeScript compiler API.
  *
- *   const actualText = `\x1b[1m${actual.text}\x1b[22m`; // Bold the text with ANSI escape codes
- *   const expectedType = `\x1b[1m${typeChecker.typeToString(expected)}\x1b[22m`;
- *   const actualType = `\x1b[1m${typeChecker.typeToString(actual.type)}\x1b[22m`;
+ *   // `bold` only adds ANSI escape codes when the terminal shows them
+ *   const actualText = bold(actual.text);
+ *   const expectedType = bold(typeChecker.typeToString(expected));
+ *   const actualType = bold(typeChecker.typeToString(actual.type));
  *
  *   // Throw a string to report the error.
  *   throw (
  *     `Expect ${actualText} ${not ? 'not ' : ''}to equal ${expectedType}, ` +
  *     `but got ${actualType}.`
  *   );
- * });
+ * };
  * ```
  */
-export const registerAnalyzer = <Tag extends keyof ValidatorRegistry>(
-  tag: Tag,
-  analyzer: Analyzer,
-) => {
-  if (analyzers.has(tag)) throw new Error(`Analyzer for '${tag}' is already registered.`);
-
-  analyzers.set(tag, analyzer);
-};
+export type Analyzer = (
+  /**
+   * The type passed to `expect`. For example, if `expect<T>()` is called, then `actual` is `T`.
+   */
+  actual: Actual,
+  /**
+   * The type argument passed to the matcher. For example, if the method is
+   * `expect<T>().to(equal<U>)`, then `expectedType` is `U`.
+   */
+  expectedType: ts.Type,
+  /**
+   * Meta data of the analyzer function.
+   */
+  meta: AnalyzerMeta,
+) => void;

@@ -5,7 +5,6 @@ export const foo = (): Plugin => ({
   // `name` is required, and recommended to be named as `typroof-plugin-*`
   name: 'typroof-plugin-example',
   analyzers: {
-    // Just like what you have seen in `registerAnalyzer`
     beFoo: (actual, _expected, { not, typeChecker }) => {
       const actualText = bold(actual.text);
       const expectedType = bold('"foo"');

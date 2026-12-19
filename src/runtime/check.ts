@@ -1,7 +1,6 @@
 import * as ts from 'typescript';
 
 import type { AnalyzerMeta } from '../assertions/matcher.ts';
-import { analyzers } from '../assertions/matcher.ts';
 import { MatchingError } from '../errors/index.ts';
 
 import type { AnalyzeResult, Assertion, Group, Test } from './analyze.ts';
@@ -71,7 +70,7 @@ export const checkAnalyzeResult = ({
           statement,
         } = assertion;
 
-        const analyzer = analyzers.get(matcherName);
+        const analyzer = project.analyzers.get(matcherName);
         if (!analyzer) {
           const { character, line } = sourceFile.getLineAndCharacterOfPosition(
             matcherNode.getStart(sourceFile),

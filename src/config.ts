@@ -1,12 +1,9 @@
-import type { Plugin } from './plugin.ts';
 import type { TyproofProjectOptions } from './runtime/index.ts';
 
 /**
  * The typroof config.
  */
-export interface Config extends Omit<TyproofProjectOptions, 'cwd'> {
-  readonly plugins?: readonly Plugin[];
-}
+export interface Config extends Omit<TyproofProjectOptions, 'cwd'> {}
 
 /**
  * Define a typroof config.

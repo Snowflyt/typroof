@@ -1,5 +1,6 @@
 /**
- * Error thrown when a matcher has no analyzer registered.
+ * Error thrown when a test file uses a matcher that has no analyzer, e.g., a matcher of a plugin
+ * that the config does not list.
  */
 export class MatchingError extends Error {
   constructor(

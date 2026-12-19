@@ -36,12 +36,11 @@ import { matchBooleanAnalyzer } from './impl/matchBoolean.ts';
 import { strictCoverAnalyzer } from './impl/strictCover.ts';
 import { strictExtendAnalyzer } from './impl/strictExtend.ts';
 import type { Analyzer, Match, ToAnalyze } from './matcher.ts';
-import { registerAnalyzer } from './matcher.ts';
 
 /**
- * Analyzers of the built-in matchers, registered as soon as this module loads.
+ * Analyzers of the built-in matchers.
  */
-const builtinAnalyzers: { readonly [Tag in keyof BuiltinValidatorRegistry]: Analyzer } = {
+export const builtinAnalyzers: { readonly [Tag in keyof BuiltinValidatorRegistry]: Analyzer } = {
   error: errorAnalyzer,
 
   equal: equalAnalyzer,
@@ -62,8 +61,6 @@ const builtinAnalyzers: { readonly [Tag in keyof BuiltinValidatorRegistry]: Anal
   cover: coverAnalyzer,
   strictCover: strictCoverAnalyzer,
 };
-for (const [tag, analyzer] of Object.entries(builtinAnalyzers))
-  registerAnalyzer(tag as keyof ValidatorRegistry, analyzer);
 
 interface BuiltinValidatorRegistry {
   error: ErrorValidator;

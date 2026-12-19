@@ -5,8 +5,6 @@ import { pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 import { getTsconfig } from 'get-tsconfig';
 
-import type { ValidatorRegistry } from './assertions/assert.ts';
-import { registerAnalyzer } from './assertions/matcher.ts';
 import type { Config } from './config.ts';
 
 const CONFIG_BASE_NAME = 'typroof.config';
@@ -15,7 +13,7 @@ const SUPPORTED_EXTENSIONS = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'];
 export const loadConfig = async ({
   configPath,
   cwd = process.cwd(),
-}: { cwd?: string; configPath?: string } = {}): Promise<Omit<Config, 'plugins'>> => {
+}: { cwd?: string; configPath?: string } = {}): Promise<Config> => {
   const candidatePaths =
     configPath ?
       [path.join(cwd, configPath)]
@@ -26,18 +24,9 @@ export const loadConfig = async ({
     const ext = path.extname(configPath);
     if (fs.existsSync(configPath)) {
       // `import()` gives a CommonJS file's `module.exports` as the default export
-      const { plugins = [], ...config }: Config =
-        ext === '.ts' || ext === '.mts' || ext === '.cts' ?
+      return ext === '.ts' || ext === '.mts' || ext === '.cts' ?
           await compileConfig({ configPath, tsConfig })
         : (await import(pathToFileURL(configPath).href)).default;
-
-      for (const plugin of plugins)
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        if (plugin.analyzers)
-          for (const [key, analyzer] of Object.entries(plugin.analyzers))
-            registerAnalyzer(key as keyof ValidatorRegistry, analyzer);
-
-      return config;
     }
   }
 

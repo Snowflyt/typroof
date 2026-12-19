@@ -3,7 +3,9 @@ import path from 'node:path';
 import { globSync } from 'tinyglobby';
 import * as ts from 'typescript';
 
-import { getExpectSymbol } from '../assertions/assert.ts';
+import { builtinAnalyzers, getExpectSymbol } from '../assertions/assert.ts';
+import type { Analyzer } from '../assertions/matcher.ts';
+import type { Plugin } from '../plugin.ts';
 import { blue, cyan, gray, green, red, yellow } from '../utils/colors.ts';
 
 import { analyzeTestFile } from './analyze.ts';
@@ -28,6 +30,9 @@ export interface TyproofProject {
   readonly getSuiteSymbol: () => ts.Symbol;
   readonly getTestSymbol: () => ts.Symbol;
   readonly getItSymbol: () => ts.Symbol;
+
+  // Analyzers of the built-in matchers and of the plugins, by matcher name
+  readonly analyzers: ReadonlyMap<string, Analyzer>;
 
   // Testing functionality
   readonly performTypeCheck: (file: ts.SourceFile) => readonly string[];
@@ -72,6 +77,10 @@ export interface TyproofProjectOptions {
    * Additional compiler options to override those in tsconfig.json.
    */
   compilerOptions?: ts.CompilerOptions;
+  /**
+   * Plugins that add matchers.
+   */
+  plugins?: readonly Plugin[];
 }
 
 /**
@@ -104,9 +113,27 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
     checkFiles: checkFilesGlob,
     compilerOptions = {},
     cwd = process.cwd(),
+    plugins = [],
     testFiles: testFileGlobs = ['**/*.proof.{ts,tsx}', 'proof/**/*.{ts,tsx}'],
   } = options;
   const tsConfigFilePath = path.resolve(cwd, options.tsConfigFilePath ?? 'tsconfig.json');
+
+  // Collect the analyzers. A matcher has one analyzer, so no two plugins may define the same one.
+  const analyzers = new Map<string, Analyzer>(Object.entries(builtinAnalyzers));
+  const pluginNames = new Map<string, string>();
+  for (const plugin of plugins)
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    if (plugin.analyzers)
+      for (const [tag, analyzer] of Object.entries(plugin.analyzers)) {
+        if (analyzers.has(tag))
+          throw new Error(
+            pluginNames.has(tag) ?
+              `Plugins '${pluginNames.get(tag)}' and '${plugin.name}' both define the matcher '${tag}'`
+            : `Plugin '${plugin.name}' defines the matcher '${tag}', which is built in`,
+          );
+        analyzers.set(tag, analyzer);
+        pluginNames.set(tag, plugin.name);
+      }
 
   // Parse tsconfig.json
   const configFile = ts.readConfigFile(tsConfigFilePath, (fileName) => ts.sys.readFile(fileName));
@@ -177,6 +204,8 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
     getSuiteSymbol: () => suiteSymbol,
     getTestSymbol: () => testSymbol,
     getItSymbol: () => itSymbol,
+
+    analyzers,
 
     performTypeCheck: (file) => {
       const messages: string[] = [];
