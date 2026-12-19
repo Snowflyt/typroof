@@ -563,9 +563,10 @@ Up to now, we have seen how to create a type-level only matcher. But what if we 
 Let’s take a look at how `error` is implemented:
 
 ```typescript
-import { match } from 'typroof/plugin';
+import * as ts from 'typescript';
+import { bold, match } from 'typroof/plugin';
 
-import type { ToAnalyze } from 'typroof/plugin';
+import type { Plugin, ToAnalyze, Validator } from 'typroof/plugin';
 
 export const error = match<'error'>();
 
@@ -574,7 +575,7 @@ declare module 'typroof/plugin' {
     error: ErrorValidator;
   }
 }
-interface ErrorValidator {
+interface ErrorValidator extends Validator {
   return: ToAnalyze<never>;
 }
 

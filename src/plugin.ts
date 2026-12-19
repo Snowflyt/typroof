@@ -7,6 +7,8 @@ export interface Plugin {
 }
 
 export { match } from './assertions/matcher.ts';
+export * from './utils/colors.ts';
+export * as colors from './utils/colors.ts';
 
 export type { ValidatorRegistry } from './assertions/assert.ts';
 export type { Analyzer, AnalyzerMeta, Match, ToAnalyze } from './assertions/matcher.ts';

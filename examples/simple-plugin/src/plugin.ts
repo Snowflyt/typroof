@@ -1,6 +1,5 @@
 import type { Plugin } from 'typroof';
-
-const bold = (text: string) => `\x1b[1m${text}\x1b[22m`;
+import { bold } from 'typroof/plugin';
 
 export const foo = (): Plugin => ({
   // `name` is required, and recommended to be named as `typroof-plugin-*`
