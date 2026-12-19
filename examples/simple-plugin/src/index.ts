@@ -1,7 +1,7 @@
-import './validators';
+import './validators.ts';
 
-import { foo } from './plugin';
+import { foo } from './plugin.ts';
 
 export default foo;
 
-export * from './matchers';
+export * from './matchers.ts';
