@@ -4,7 +4,7 @@ import type { TyproofProjectOptions } from './runtime';
 /**
  * The typroof config.
  */
-export interface Config extends TyproofProjectOptions {
+export interface Config extends Omit<TyproofProjectOptions, 'cwd'> {
   readonly plugins?: readonly Plugin[];
 }
 

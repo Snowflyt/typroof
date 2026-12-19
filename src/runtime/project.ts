@@ -39,6 +39,11 @@ export interface TyproofProject {
  */
 export interface TyproofProjectOptions {
   /**
+   * The directory that `testFiles` and `checkFiles` globs are resolved against.
+   * @default process.cwd()
+   */
+  cwd?: string;
+  /**
    * The path to the `tsconfig.json` file.
    * @default path.join(process.cwd(), 'tsconfig.json')
    */
@@ -97,6 +102,7 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
     check = false,
     checkFiles: checkFilesGlob,
     compilerOptions = {},
+    cwd = process.cwd(),
     testFiles: testFileGlobs = ['**/*.proof.{ts,tsx}', 'proof/**/*.{ts,tsx}'],
     tsConfigFilePath = path.join(process.cwd(), 'tsconfig.json'),
   } = options || {};
@@ -117,7 +123,7 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
   // Find test files
   const testFilePatterns = Array.isArray(testFileGlobs) ? testFileGlobs : [testFileGlobs];
   const testFilePaths = testFilePatterns.flatMap((pattern) =>
-    globSync(pattern, { ignore: 'node_modules/**' }),
+    globSync(pattern, { cwd, absolute: true, ignore: 'node_modules/**' }),
   );
 
   let checkFilePaths: readonly string[] = [];
@@ -125,6 +131,8 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
     checkFilePaths = testFilePaths;
     if (checkFilesGlob && checkFilesGlob.length > 0)
       checkFilePaths = globSync(checkFilesGlob as string | string[], {
+        cwd,
+        absolute: true,
         ignore: 'node_modules/**',
       });
   }

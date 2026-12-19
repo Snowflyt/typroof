@@ -81,6 +81,7 @@ registerBuiltinAnalyzers();
 const project = createTyproofProject({
   tsConfigFilePath: path.join(cwd, 'tsconfig.json'),
   ...(await loadConfig({ cwd, configPath })),
+  cwd,
   ...(testFiles && testFiles.length > 0 && { testFiles }),
   ...(tsConfigFilePath && { tsConfigFilePath }),
   ...(cli.flags.check && { check: true }),

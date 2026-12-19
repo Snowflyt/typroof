@@ -31,6 +31,7 @@ export async function typroof(options?: Config & { cwd?: string }): Promise<Chec
     tsConfigFilePath: path.join(cwd, 'tsconfig.json'),
     ...(await loadConfig({ cwd })),
     ...options,
+    cwd,
   });
 
   const messages: string[] = [];
