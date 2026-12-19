@@ -58,11 +58,15 @@ const groupTestCount = (group: GroupResult): number =>
     0,
   );
 
+// The number of tests with a failed assertion, to go with `groupTestCount`
 const groupFailCount = (group: GroupResult): number => {
   let count = 0;
   for (const child of group.children)
-    if (isTestResult(child)) count += child.assertionResults.filter((a) => !a.pass).length;
-    else count += groupFailCount(child);
+    if (isTestResult(child)) {
+      if (child.assertionResults.some((a) => !a.pass)) count++;
+    } else {
+      count += groupFailCount(child);
+    }
   return count;
 };
 
