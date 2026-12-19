@@ -286,7 +286,7 @@ export function expect<T>(t?: T): Expect<T> {
 }
 
 const currentFilePathName = (() => {
-  let result = '';
+  let result: string;
   try {
     result = __filename;
   } catch (error) {

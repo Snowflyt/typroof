@@ -46,7 +46,7 @@ export const analyzeTestFile = (project: TyproofProject, file: ts.SourceFile): A
     const filePath = path.dirname(filePathName);
     let fileName = path.basename(filePathName);
     let exts = '';
-    let ext = '';
+    let ext: string;
     while ((ext = path.extname(fileName))) {
       exts = ext + exts;
       fileName = fileName.slice(0, -ext.length);

@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      typroof: path.resolve(__dirname, 'src'),
+      typroof: path.resolve(import.meta.dirname, 'src'),
     },
   },
 });

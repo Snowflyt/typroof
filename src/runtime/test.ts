@@ -34,7 +34,7 @@ export function it(name: string, fn: () => void | Promise<void>) {
 }
 
 const currentFilePathName = (() => {
-  let result = '';
+  let result: string;
   try {
     result = __filename;
   } catch (error) {
