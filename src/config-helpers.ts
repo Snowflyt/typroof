@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import * as esbuild from 'esbuild';
 import { getTsconfig } from 'get-tsconfig';
@@ -25,19 +26,11 @@ export const loadConfig = async ({
   for (const configPath of candidatePaths) {
     const ext = path.extname(configPath);
     if (fs.existsSync(configPath)) {
-      let config: Config;
-      if (ext === '.ts' || ext === '.mts' || ext === '.cts')
-        config = await compileConfig({ configPath, tsConfig });
-      else if (ext === '.mjs') config = (await import(configPath)).default;
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      else if (ext === '.cjs') config = require(configPath);
-      else
-        try {
-          config = (await import(configPath)).default;
-        } catch (e) {
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          config = require(configPath);
-        }
+      // `import()` gives a CommonJS file's `module.exports` as the default export
+      const config: Config =
+        ext === '.ts' || ext === '.mts' || ext === '.cts' ?
+          await compileConfig({ configPath, tsConfig })
+        : (await import(pathToFileURL(configPath).href)).default;
 
       if (config.plugins) {
         for (const plugin of config.plugins) {
@@ -79,17 +72,9 @@ export const compileConfig = async ({
     const code = outputFiles[0]!.text;
     const encodedCode = encodeURIComponent(code);
     const moduleUrl = `data:text/javascript;charset=utf-8,${encodedCode}`;
-    const ext = path.extname(configPath);
-    if (ext === '.mts') return (await import(moduleUrl)).default;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    else if (ext === '.cts') return require(moduleUrl);
-    else
-      try {
-        return (await import(moduleUrl)).default;
-      } catch (e) {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        return require(moduleUrl);
-      }
+    // The bundle is ESM for every input: esbuild turns a `.cts` file's `module.exports` into the
+    // default export
+    return (await import(moduleUrl)).default;
   } else {
     throw new Error('No output from esbuild.');
   }
