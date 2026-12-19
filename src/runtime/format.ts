@@ -1,6 +1,21 @@
+import path from 'node:path';
+
 import { bold, dim, gray, green, red, yellow } from '../utils/colors.ts';
 
 import type { GroupResult, TestResult } from './check.ts';
+
+// Dims the directory and the extensions of a file path, so that the name of the file stands out
+const formatFilePathname = (filePathname: string): string => {
+  const directory = path.dirname(filePathname);
+  let name = path.basename(filePathname);
+  let exts = '';
+  let ext: string;
+  while ((ext = path.extname(name))) {
+    exts = ext + exts;
+    name = name.slice(0, -ext.length);
+  }
+  return (directory !== '.' ? dim(directory + '/') : '') + name + dim(exts);
+};
 
 const formatTestResult = (test: TestResult, indent: number): string => {
   let result = '';
@@ -14,7 +29,7 @@ const formatTestResult = (test: TestResult, indent: number): string => {
       ' '.repeat(indent + 2) +
       red('❯') +
       ' ' +
-      `${assertion.filePathname}:${gray(assertion.errorLineNumber + ':' + assertion.errorColumnNumber)}` +
+      `${formatFilePathname(assertion.filePathname)}:${gray(assertion.errorLineNumber + ':' + assertion.errorColumnNumber)}` +
       '\n' +
       ' '.repeat(indent + 4) +
       assertion.errorMessage +
@@ -51,24 +66,28 @@ const groupFailCount = (group: GroupResult): number => {
   return count;
 };
 
-/**
- * Format a group of test results.
- * @param group The group of test results to format.
- * @param indent The indentation level. Defaults to `0`.
- * @returns
- */
-export function formatGroupResult(group: GroupResult, indent = 0): string {
+const formatGroup = (group: GroupResult, description: string, indent: number): string => {
   let result = '';
 
   const icon = groupHasFails(group) ? yellow('❯') : green('✓');
   const tests = groupTestCount(group);
-  result += ' '.repeat(indent) + `${icon} ${group.description} ${dim('(' + tests + ')')}\n`;
+  result += ' '.repeat(indent) + `${icon} ${description} ${dim('(' + tests + ')')}\n`;
 
   for (const child of group.children)
     if (isTestResult(child)) result += formatTestResult(child, indent + 2) + '\n';
-    else result += formatGroupResult(child, indent + 2) + '\n';
+    else result += formatGroup(child, child.description, indent + 2) + '\n';
 
   return result.trimEnd();
+};
+
+/**
+ * Format the results of a test file.
+ * @param group The results of a test file, i.e. the `rootGroupResult` of a `CheckResult`.
+ * @param indent The indentation level. Defaults to `0`.
+ * @returns
+ */
+export function formatGroupResult(group: GroupResult, indent = 0): string {
+  return formatGroup(group, formatFilePathname(group.description), indent);
 }
 
 /**

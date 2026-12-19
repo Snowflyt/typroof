@@ -3,7 +3,6 @@ import path from 'node:path';
 import * as ts from 'typescript';
 
 import { AnalyzingError } from '../errors/index.ts';
-import { dim } from '../utils/colors.ts';
 
 import type { TyproofProject } from './project.ts';
 import { findNodes, getAncestors, isInvocationOf } from './ts-utils.ts';
@@ -41,20 +40,10 @@ export const analyzeTestFile = (project: TyproofProject, file: ts.SourceFile): A
   const testSymbol = project.getTestSymbol();
   const itSymbol = project.getItSymbol();
 
-  const getPrettifiedPathName = (file: ts.SourceFile) => {
-    const filePathName = path.relative(process.cwd(), file.fileName).replace(/\\/g, '/');
-    const filePath = path.dirname(filePathName);
-    let fileName = path.basename(filePathName);
-    let exts = '';
-    let ext: string;
-    while ((ext = path.extname(fileName))) {
-      exts = ext + exts;
-      fileName = fileName.slice(0, -ext.length);
-    }
-    return (filePath !== '.' ? dim(filePath + '/') : '') + fileName + dim(exts);
+  const result: Group = {
+    description: path.relative(process.cwd(), file.fileName).replace(/\\/g, '/'),
+    children: [],
   };
-
-  const result: Group = { description: getPrettifiedPathName(file), children: [] };
 
   const isDescribeCall = (node: ts.Node) =>
     isInvocationOf(typeChecker, node, [describeSymbol, suiteSymbol]);
