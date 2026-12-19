@@ -146,34 +146,28 @@ export type Analyzer = (
  *   return: Equals<Actual<this>, Expected<this>>;
  * }
  *
- * // The `registerToEqual` function is called somewhere before code analysis is executed.
- * // If you need to define custom matchers, you should call the corresponding `registerTo...`
- * // function first — The `typroof.config.ts` file is a good place to do this.
- * export const registerToEqual = () => {
- *   // If it is a type level only matcher (i.e. The related validator returns a boolean type),
- *   // the third argument is a boolean indicating whether the validation step is passed.
- *   // Otherwise (i.e. The related validator returns a `ToAnalyze<SomeType>`), the third
- *   // argument is a `ts.Type` object representing the type to analyze, e.g., `error` returns
- *   // `ToAnalyze<never>`, so the third argument is a `Type` object representing `never`.
- *   registerAnalyzer('equal', (actual, expected, passed, { not, typeChecker }) => {
- *     if (passed) return;
+ * // The analyzer only runs when the type level validation did not pass the assertion: the
+ * // validator returned `false` or an error message, or it returned a `ToAnalyze<SomeType>`.
+ * // In the last case `meta.validationResult` is the `ts.Type` of `SomeType`, e.g., `error`
+ * // returns `ToAnalyze<never>`, so it is a `ts.Type` object representing `never`.
+ * //
+ * // A plugin lists its analyzers in `Plugin.analyzers` instead of calling `registerAnalyzer`.
+ * registerAnalyzer('equal', (actual, expected, { not, typeChecker }) => {
+ *   // Here `equal` is a type level only assertion, so we just need to report the error.
+ *   // But you can do anything you want here, e.g., `error` checks if the type emits an
+ *   // error. The third argument provides necessary metadata for you to achieve almost
+ *   // anything you can via TypeScript compiler API.
  *
- *     // Here `equal` is a type level only assertion, so we just need to report the error.
- *     // But you can do anything you want here, e.g., `error` checks if the type emits an
- *     // error. The fourth argument provides necessary metadata for you to achieve almost
- *     // anything you can via TypeScript compiler API.
+ *   const actualText = `\x1b[1m${actual.text}\x1b[22m`; // Bold the text with ANSI escape codes
+ *   const expectedType = `\x1b[1m${typeChecker.typeToString(expected)}\x1b[22m`;
+ *   const actualType = `\x1b[1m${typeChecker.typeToString(actual.type)}\x1b[22m`;
  *
- *     const actualText = `\x1b[1m${actual.text}\x1b[22m`; // Bold the text with ANSI escape codes
- *     const expectedType = `\x1b[1m${typeChecker.typeToString(expected)}\x1b[22m`;
- *     const actualType = `\x1b[1m{typeChecker.typeToString(actual.type)}\x1b[22m`;
- *
- *     // Throw a string to report the error.
- *     throw (
- *       `Expect ${actualText} ${not ? 'not ' : ''}to equal ${expectedType}, ` +
- *       `but got ${actualType}.`
- *     );
- *   });
- * };
+ *   // Throw a string to report the error.
+ *   throw (
+ *     `Expect ${actualText} ${not ? 'not ' : ''}to equal ${expectedType}, ` +
+ *     `but got ${actualType}.`
+ *   );
+ * });
  * ```
  */
 export const registerAnalyzer = <Tag extends keyof ValidatorRegistry>(
