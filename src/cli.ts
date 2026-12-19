@@ -90,14 +90,10 @@ const project = createTyproofProject({
 });
 
 const startedAt = new Date();
-let hasErrors = false;
-project.checkFiles.forEach((file) => {
-  const messages = project.performTypeCheck(file);
-  messages.forEach((message) => console.log(message));
-  if (messages.length > 0) hasErrors = true;
-});
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-if (hasErrors) process.exit(1);
+// Program-wide errors (e.g., in tsconfig.json) are reported for every file, so deduplicate them
+const typeCheckMessages = new Set(project.checkFiles.flatMap(project.performTypeCheck));
+typeCheckMessages.forEach((message) => console.log(message));
+if (typeCheckMessages.size > 0) process.exit(1);
 const results = project.testFiles.map(project.checkTestFile);
 const finishedAt = new Date();
 

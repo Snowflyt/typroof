@@ -143,10 +143,12 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
   const declarationFilePaths = parsedConfig.fileNames.filter((fileName) =>
     /\.d\.[cm]?ts$/.test(fileName),
   );
-  const program = ts.createProgram(
-    Array.from(new Set(declarationFilePaths.concat(testFilePaths, checkFilePaths))),
-    parsedConfig.options,
-  );
+  const program = ts.createProgram({
+    rootNames: Array.from(new Set(declarationFilePaths.concat(testFilePaths, checkFilePaths))),
+    options: parsedConfig.options,
+    // TS18003: No inputs were found in config file (test files are not taken from `include`)
+    configFileParsingDiagnostics: parsedConfig.errors.filter((error) => error.code !== 18003),
+  });
 
   const typeChecker = program.getTypeChecker();
   const diagnostics = ts.getPreEmitDiagnostics(program);

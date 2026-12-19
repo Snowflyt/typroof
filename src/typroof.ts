@@ -34,10 +34,8 @@ export async function typroof(options?: Config & { cwd?: string }): Promise<Chec
     cwd,
   });
 
-  const messages: string[] = [];
-  project.checkFiles.forEach((file) =>
-    Array.prototype.push.apply(messages, project.performTypeCheck(file) as string[]),
-  );
+  // Program-wide errors (e.g., in tsconfig.json) are reported for every file, so deduplicate them
+  const messages = Array.from(new Set(project.checkFiles.flatMap(project.performTypeCheck)));
   if (messages.length > 0) throw new TypeCheckError(messages);
 
   return project.testFiles.map(project.checkTestFile);
