@@ -21,6 +21,44 @@
   "license": "MIT",
   "author": "Ge Gao (Snowflyt) <gaoge011022@gmail.com>",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./config": {
+      "types": "./config.d.ts",
+      "default": "./config.js"
+    },
+    "./plugin": {
+      "types": "./plugin.d.ts",
+      "default": "./plugin.js"
+    },
+    "./tools": {
+      "types": "./tools/index.d.ts"
+    },
+    "./runtime": {
+      "types": "./runtime/index.d.ts",
+      "default": "./runtime/index.js"
+    },
+    "./assertions": {
+      "types": "./assertions/index.d.ts",
+      "default": "./assertions/index.js"
+    },
+    "./errors": {
+      "types": "./errors/index.d.ts",
+      "default": "./errors/index.js"
+    },
+    "./package.json": "./package.json",
+    "./*.js": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    },
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
   "main": "./index.js",
   "module": "./index.js",
   "types": "./index.d.ts",
