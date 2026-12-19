@@ -51,6 +51,7 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^20.1.0",
+    "@commitlint/types": "^20.0.0",
     "@types/node": "^24.10.1",
     "@typescript-eslint/parser": "^8.46.4",
     "@vitest/coverage-v8": "^4.0.8",
