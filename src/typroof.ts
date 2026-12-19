@@ -1,17 +1,8 @@
 import { loadConfig } from './config-helpers.ts';
 import type { Config } from './config.ts';
+import { TypeCheckError } from './errors/index.ts';
 import type { CheckResult } from './runtime/index.ts';
 import { createTyproofProject } from './runtime/index.ts';
-
-class TypeCheckError extends Error {
-  public readonly messages: readonly string[];
-
-  constructor(messages: readonly string[]) {
-    super('Type check failed:\n' + messages.map((m) => `  * ${m}`).join('\n'));
-    this.name = 'TypeCheckError';
-    this.messages = messages;
-  }
-}
 
 /**
  * Check all type test files in the current working directory.
