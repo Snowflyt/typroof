@@ -1,5 +1,6 @@
 import { bold } from '../../utils/colors.ts';
-import { match, registerAnalyzer } from '../matcher.ts';
+import type { Analyzer } from '../matcher.ts';
+import { match } from '../matcher.ts';
 
 import type { strictCover } from './strictCover.ts';
 
@@ -28,15 +29,13 @@ import type { strictCover } from './strictCover.ts';
  */
 export const cover = <U>(y?: U) => match<'cover', U>();
 
-export const registerToCover = () => {
-  registerAnalyzer('cover', (actual, expected, { not, typeChecker }) => {
-    const actualText = bold(actual.text);
-    const expectedType = bold(typeChecker.typeToString(expected));
-    const actualType = bold(typeChecker.typeToString(actual.type));
+export const coverAnalyzer: Analyzer = (actual, expected, { not, typeChecker }) => {
+  const actualText = bold(actual.text);
+  const expectedType = bold(typeChecker.typeToString(expected));
+  const actualType = bold(typeChecker.typeToString(actual.type));
 
-    throw (
-      `Expect ${actualText} (${actualType}) ${not ? 'not ' : ''}to cover ${expectedType}, ` +
-      `but ${not ? 'it does' : 'it does not'}.`
-    );
-  });
+  throw (
+    `Expect ${actualText} (${actualType}) ${not ? 'not ' : ''}to cover ${expectedType}, ` +
+    `but ${not ? 'it does' : 'it does not'}.`
+  );
 };

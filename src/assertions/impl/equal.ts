@@ -1,5 +1,6 @@
 import { bold } from '../../utils/colors.ts';
-import { match, registerAnalyzer } from '../matcher.ts';
+import type { Analyzer } from '../matcher.ts';
+import { match } from '../matcher.ts';
 
 /**
  * [Matcher] Expect a type to be equal to the given type.
@@ -16,15 +17,10 @@ import { match, registerAnalyzer } from '../matcher.ts';
  */
 export const equal = <U>(y?: U) => match<'equal', U>();
 
-export const registerToEqual = () => {
-  registerAnalyzer('equal', (actual, expected, { not, typeChecker }) => {
-    const actualText = bold(actual.text);
-    const expectedType = bold(typeChecker.typeToString(expected));
-    const actualType = bold(typeChecker.typeToString(actual.type));
+export const equalAnalyzer: Analyzer = (actual, expected, { not, typeChecker }) => {
+  const actualText = bold(actual.text);
+  const expectedType = bold(typeChecker.typeToString(expected));
+  const actualType = bold(typeChecker.typeToString(actual.type));
 
-    throw (
-      `Expect ${actualText} ${not ? 'not ' : ''}to equal ${expectedType}, ` +
-      `but got ${actualType}.`
-    );
-  });
+  throw `Expect ${actualText} ${not ? 'not ' : ''}to equal ${expectedType}, but got ${actualType}.`;
 };

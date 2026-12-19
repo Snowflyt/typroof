@@ -1,5 +1,6 @@
 import { bold } from '../../utils/colors.ts';
-import { match, registerAnalyzer } from '../matcher.ts';
+import type { Analyzer } from '../matcher.ts';
+import { match } from '../matcher.ts';
 
 /**
  * [Matcher] Expect a type to be `null` or `undefined`.
@@ -14,13 +15,10 @@ import { match, registerAnalyzer } from '../matcher.ts';
  */
 export const beNullish = match<'beNullish'>();
 
-export const registerToBeNullish = () => {
-  registerAnalyzer('beNullish', (actual, _expected, { not, typeChecker }) => {
-    const actualText = bold(actual.text);
-    const expectedType =
-      bold('null') + ', ' + bold('undefined') + ' or ' + bold('null | undefined');
-    const actualType = bold(typeChecker.typeToString(actual.type));
+export const beNullishAnalyzer: Analyzer = (actual, _expected, { not, typeChecker }) => {
+  const actualText = bold(actual.text);
+  const expectedType = bold('null') + ', ' + bold('undefined') + ' or ' + bold('null | undefined');
+  const actualType = bold(typeChecker.typeToString(actual.type));
 
-    throw `Expect ${actualText} ${not ? 'not ' : ''}to be ${expectedType}, but got ${actualType}.`;
-  });
+  throw `Expect ${actualText} ${not ? 'not ' : ''}to be ${expectedType}, but got ${actualType}.`;
 };

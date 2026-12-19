@@ -1,5 +1,6 @@
 import { bold } from '../../utils/colors.ts';
-import { match, registerAnalyzer } from '../matcher.ts';
+import type { Analyzer } from '../matcher.ts';
+import { match } from '../matcher.ts';
 
 import type { strictExtend } from './strictExtend.ts';
 
@@ -28,15 +29,13 @@ import type { strictExtend } from './strictExtend.ts';
  */
 export const extend = <U>(y?: U) => match<'extend', U>();
 
-export const registerToExtend = () => {
-  registerAnalyzer('extend', (actual, expected, { not, typeChecker }) => {
-    const actualText = bold(actual.text);
-    const expectedType = bold(typeChecker.typeToString(expected));
-    const actualType = bold(typeChecker.typeToString(actual.type));
+export const extendAnalyzer: Analyzer = (actual, expected, { not, typeChecker }) => {
+  const actualText = bold(actual.text);
+  const expectedType = bold(typeChecker.typeToString(expected));
+  const actualType = bold(typeChecker.typeToString(actual.type));
 
-    throw (
-      `Expect ${actualText} (${actualType}) ${not ? 'not ' : ''}to extend ${expectedType}, ` +
-      `but ${not ? 'it does' : 'it does not'}.`
-    );
-  });
+  throw (
+    `Expect ${actualText} (${actualType}) ${not ? 'not ' : ''}to extend ${expectedType}, ` +
+    `but ${not ? 'it does' : 'it does not'}.`
+  );
 };

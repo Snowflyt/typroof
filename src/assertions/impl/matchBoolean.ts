@@ -1,5 +1,6 @@
 import { bold } from '../../utils/colors.ts';
-import { match, registerAnalyzer } from '../matcher.ts';
+import type { Analyzer } from '../matcher.ts';
+import { match } from '../matcher.ts';
 
 /**
  * [Matcher] Expect a type to be `true`, `false`, or `boolean`.
@@ -17,12 +18,10 @@ import { match, registerAnalyzer } from '../matcher.ts';
  */
 export const matchBoolean = match<'matchBoolean'>();
 
-export const registerToMatchBoolean = () => {
-  registerAnalyzer('matchBoolean', (actual, _expected, { not, typeChecker }) => {
-    const actualText = bold(actual.text);
-    const expectedType = bold('true, false or boolean');
-    const actualType = bold(typeChecker.typeToString(actual.type));
+export const matchBooleanAnalyzer: Analyzer = (actual, _expected, { not, typeChecker }) => {
+  const actualText = bold(actual.text);
+  const expectedType = bold('true, false or boolean');
+  const actualType = bold(typeChecker.typeToString(actual.type));
 
-    throw `Expect ${actualText} ${not ? 'not ' : ''}to be ${expectedType}, but got ${actualType}.`;
-  });
+  throw `Expect ${actualText} ${not ? 'not ' : ''}to be ${expectedType}, but got ${actualType}.`;
 };

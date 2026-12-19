@@ -1,5 +1,6 @@
 import { bold } from '../../utils/colors.ts';
-import { match, registerAnalyzer } from '../matcher.ts';
+import type { Analyzer } from '../matcher.ts';
+import { match } from '../matcher.ts';
 
 /**
  * [Matcher] Expect a type to be `any`.
@@ -13,12 +14,10 @@ import { match, registerAnalyzer } from '../matcher.ts';
  */
 export const beAny = match<'beAny'>();
 
-export const registerToBeAny = () => {
-  registerAnalyzer('beAny', (actual, _expected, { not, typeChecker }) => {
-    const actualText = bold(actual.text);
-    const expectedType = bold('any');
-    const actualType = bold(typeChecker.typeToString(actual.type));
+export const beAnyAnalyzer: Analyzer = (actual, _expected, { not, typeChecker }) => {
+  const actualText = bold(actual.text);
+  const expectedType = bold('any');
+  const actualType = bold(typeChecker.typeToString(actual.type));
 
-    throw `Expect ${actualText} ${not ? 'not ' : ''}to be ${expectedType}, but got ${actualType}.`;
-  });
+  throw `Expect ${actualText} ${not ? 'not ' : ''}to be ${expectedType}, but got ${actualType}.`;
 };

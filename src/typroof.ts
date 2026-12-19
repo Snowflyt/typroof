@@ -1,4 +1,3 @@
-import { registerBuiltinAnalyzers } from './assertions/assert.ts';
 import { loadConfig } from './config-helpers.ts';
 import type { Config } from './config.ts';
 import type { CheckResult } from './runtime/index.ts';
@@ -24,7 +23,6 @@ class TypeCheckError extends Error {
 export async function typroof(options?: Config & { cwd?: string }): Promise<CheckResult[]> {
   const cwd = options?.cwd ?? process.cwd();
 
-  registerBuiltinAnalyzers();
   const project = createTyproofProject({
     ...(await loadConfig({ cwd })),
     ...options,

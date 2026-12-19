@@ -1,5 +1,6 @@
 import { bold } from '../../utils/colors.ts';
-import { match, registerAnalyzer } from '../matcher.ts';
+import type { Analyzer } from '../matcher.ts';
+import { match } from '../matcher.ts';
 
 /**
  * [Matcher] Expect a type to be `null`.
@@ -13,12 +14,10 @@ import { match, registerAnalyzer } from '../matcher.ts';
  */
 export const beNull = match<'beNull'>();
 
-export const registerToBeNull = () => {
-  registerAnalyzer('beNull', (actual, _expected, { not, typeChecker }) => {
-    const actualText = bold(actual.text);
-    const expectedType = bold('null');
-    const actualType = bold(typeChecker.typeToString(actual.type));
+export const beNullAnalyzer: Analyzer = (actual, _expected, { not, typeChecker }) => {
+  const actualText = bold(actual.text);
+  const expectedType = bold('null');
+  const actualType = bold(typeChecker.typeToString(actual.type));
 
-    throw `Expect ${actualText} ${not ? 'not ' : ''}to be ${expectedType}, but got ${actualType}.`;
-  });
+  throw `Expect ${actualText} ${not ? 'not ' : ''}to be ${expectedType}, but got ${actualType}.`;
 };

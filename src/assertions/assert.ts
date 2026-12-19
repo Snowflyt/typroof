@@ -21,59 +21,51 @@ import type {
   Stringify,
 } from '../tools/index.ts';
 
-import { registerToBeAny } from './impl/beAny.ts';
-import { registerToBeFalse } from './impl/beFalse.ts';
-import { registerToBeNever } from './impl/beNever.ts';
-import { registerToBeNull } from './impl/beNull.ts';
-import { registerToBeNullish } from './impl/beNullish.ts';
-import { registerToBeTrue } from './impl/beTrue.ts';
-import { registerToBeUndefined } from './impl/beUndefined.ts';
-import { registerToCover } from './impl/cover.ts';
-import { registerToEqual } from './impl/equal.ts';
-import { registerToError } from './impl/error.ts';
-import { registerToExtend } from './impl/extend.ts';
-import { registerToMatchBoolean } from './impl/matchBoolean.ts';
-import { registerToStrictCover } from './impl/strictCover.ts';
-import { registerToStrictExtend } from './impl/strictExtend.ts';
-import type { Match, ToAnalyze } from './matcher.ts';
+import { beAnyAnalyzer } from './impl/beAny.ts';
+import { beFalseAnalyzer } from './impl/beFalse.ts';
+import { beNeverAnalyzer } from './impl/beNever.ts';
+import { beNullAnalyzer } from './impl/beNull.ts';
+import { beNullishAnalyzer } from './impl/beNullish.ts';
+import { beTrueAnalyzer } from './impl/beTrue.ts';
+import { beUndefinedAnalyzer } from './impl/beUndefined.ts';
+import { coverAnalyzer } from './impl/cover.ts';
+import { equalAnalyzer } from './impl/equal.ts';
+import { errorAnalyzer } from './impl/error.ts';
+import { extendAnalyzer } from './impl/extend.ts';
+import { matchBooleanAnalyzer } from './impl/matchBoolean.ts';
+import { strictCoverAnalyzer } from './impl/strictCover.ts';
+import { strictExtendAnalyzer } from './impl/strictExtend.ts';
+import type { Analyzer, Match, ToAnalyze } from './matcher.ts';
+import { registerAnalyzer } from './matcher.ts';
 
 /**
- * Register all built-in analyzers.
+ * Analyzers of the built-in matchers, registered as soon as this module loads.
  */
-export const registerBuiltinAnalyzers = (() => {
-  let registered = false;
+const builtinAnalyzers: { readonly [Tag in keyof BuiltinValidatorRegistry]: Analyzer } = {
+  error: errorAnalyzer,
 
-  return () => {
-    if (registered) return;
+  equal: equalAnalyzer,
 
-    registerToError();
+  beAny: beAnyAnalyzer,
+  beNever: beNeverAnalyzer,
+  beNull: beNullAnalyzer,
+  beUndefined: beUndefinedAnalyzer,
+  beNullish: beNullishAnalyzer,
 
-    registerToEqual();
+  matchBoolean: matchBooleanAnalyzer,
+  beTrue: beTrueAnalyzer,
+  beFalse: beFalseAnalyzer,
 
-    registerToBeAny();
-    registerToBeNever();
-    registerToBeNull();
-    registerToBeUndefined();
-    registerToBeNullish();
+  extend: extendAnalyzer,
+  strictExtend: strictExtendAnalyzer,
 
-    registerToMatchBoolean();
-    registerToBeTrue();
-    registerToBeFalse();
+  cover: coverAnalyzer,
+  strictCover: strictCoverAnalyzer,
+};
+for (const [tag, analyzer] of Object.entries(builtinAnalyzers))
+  registerAnalyzer(tag as keyof ValidatorRegistry, analyzer);
 
-    registerToExtend();
-    registerToStrictExtend();
-
-    registerToCover();
-    registerToStrictCover();
-
-    registered = true;
-  };
-})();
-
-/**
- * Validators for matchers.
- */
-export interface ValidatorRegistry {
+interface BuiltinValidatorRegistry {
   error: ErrorValidator;
 
   equal: EqualValidator;
@@ -94,6 +86,11 @@ export interface ValidatorRegistry {
   cover: CoverValidator;
   strictCover: StrictCoverValidator;
 }
+
+/**
+ * Validators for matchers.
+ */
+export interface ValidatorRegistry extends BuiltinValidatorRegistry {}
 
 /* Validators start */
 interface ErrorValidator extends Validator {
