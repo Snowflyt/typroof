@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-import path from 'node:path';
-
 import meow from 'meow';
 
 import { registerBuiltinAnalyzers } from './assertions/assert.ts';
@@ -85,7 +83,6 @@ const { config: configPath, files: testFiles, project: tsConfigFilePath } = cli.
 registerBuiltinAnalyzers();
 
 const project = createTyproofProject({
-  tsConfigFilePath: path.join(cwd, 'tsconfig.json'),
   ...(await loadConfig({ cwd, configPath })),
   cwd,
   ...(testFiles && testFiles.length > 0 && { testFiles }),

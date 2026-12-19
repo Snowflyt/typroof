@@ -39,13 +39,14 @@ export interface TyproofProject {
  */
 export interface TyproofProjectOptions {
   /**
-   * The directory that `testFiles` and `checkFiles` globs are resolved against.
+   * The directory that `tsConfigFilePath` and the `testFiles` and `checkFiles` globs are resolved
+   * against.
    * @default process.cwd()
    */
   cwd?: string;
   /**
    * The path to the `tsconfig.json` file.
-   * @default path.join(process.cwd(), 'tsconfig.json')
+   * @default path.join(cwd, 'tsconfig.json')
    */
   tsConfigFilePath?: string;
   /* eslint-disable no-irregular-whitespace */
@@ -104,8 +105,8 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
     compilerOptions = {},
     cwd = process.cwd(),
     testFiles: testFileGlobs = ['**/*.proof.{ts,tsx}', 'proof/**/*.{ts,tsx}'],
-    tsConfigFilePath = path.join(process.cwd(), 'tsconfig.json'),
   } = options;
+  const tsConfigFilePath = path.resolve(cwd, options.tsConfigFilePath ?? 'tsconfig.json');
 
   // Parse tsconfig.json
   const configFile = ts.readConfigFile(tsConfigFilePath, (fileName) => ts.sys.readFile(fileName));

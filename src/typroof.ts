@@ -1,5 +1,3 @@
-import path from 'node:path';
-
 import { registerBuiltinAnalyzers } from './assertions/assert.ts';
 import { loadConfig } from './config-helpers.ts';
 import type { Config } from './config.ts';
@@ -28,7 +26,6 @@ export async function typroof(options?: Config & { cwd?: string }): Promise<Chec
 
   registerBuiltinAnalyzers();
   const project = createTyproofProject({
-    tsConfigFilePath: path.join(cwd, 'tsconfig.json'),
     ...(await loadConfig({ cwd })),
     ...options,
     cwd,
