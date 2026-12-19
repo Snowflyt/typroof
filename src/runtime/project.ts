@@ -138,8 +138,13 @@ export function createTyproofProject(options?: TyproofProjectOptions): TyproofPr
   }
 
   // Create program
+  // Declaration files listed in tsconfig.json (e.g., `global.d.ts`) may declare globals used by
+  // the test files without being imported, so they are added as root files like `tsc` does
+  const declarationFilePaths = parsedConfig.fileNames.filter((fileName) =>
+    /\.d\.[cm]?ts$/.test(fileName),
+  );
   const program = ts.createProgram(
-    [...new Set(testFilePaths.concat(checkFilePaths))],
+    Array.from(new Set(declarationFilePaths.concat(testFilePaths, checkFilePaths))),
     parsedConfig.options,
   );
 
