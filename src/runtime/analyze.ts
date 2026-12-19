@@ -56,52 +56,24 @@ export const analyzeTestFile = (project: TyproofProject, file: ts.SourceFile): A
 
   const result: Group = { description: getPrettifiedPathName(file), children: [] };
 
-  // Find call expressions in the source file
-  const allCalls = findNodes(file, ts.isCallExpression);
+  const isDescribeCall = (node: ts.Node) =>
+    isInvocationOf(typeChecker, node, [describeSymbol, suiteSymbol]);
+  const isDescribeOrTestCall = (node: ts.Node) =>
+    isInvocationOf(typeChecker, node, [describeSymbol, suiteSymbol, testSymbol, itSymbol]);
 
-  // Check if a node is a call to a specific symbol
-  const isCallTo = (node: ts.Node, symbols: ts.Symbol | ts.Symbol[]): boolean =>
-    ts.isCallExpression(node) &&
-    isInvocationOf(typeChecker, node, Array.isArray(symbols) ? symbols : [symbols]);
-
-  // Check if a node has an ancestor that is a call to a specific symbol
-  const hasAncestorCallTo = (node: ts.Node, symbols: ts.Symbol | ts.Symbol[]): boolean =>
-    getAncestors(node).some((ancestor) => isCallTo(ancestor, symbols));
-
-  // Find top level describe calls
-  const topLevelDescribeCalls = allCalls
-    .filter((call) => isCallTo(call, [describeSymbol, suiteSymbol]))
-    .filter((call) => !hasAncestorCallTo(call, [describeSymbol, suiteSymbol]));
-  // Find top level test calls
-  const topLevelTestCalls = allCalls
-    .filter((call) => isCallTo(call, [testSymbol, itSymbol]))
-    .filter((call) => !hasAncestorCallTo(call, [describeSymbol, suiteSymbol]));
-
-  // Combine and sort by position
-  const topLevelDescribeOrTestCalls = [...topLevelDescribeCalls, ...topLevelTestCalls].sort(
-    (a, b) => a.getStart() - b.getStart(),
+  // `findNodes` visits in source order, so describes and tests stay in the order they are written
+  const topLevelDescribeOrTestCalls = findNodes(file, ts.isCallExpression).filter(
+    (call) => isDescribeOrTestCall(call) && !getAncestors(call).some(isDescribeCall),
   );
 
   const extractAssertions = (group: Group, calls: readonly ts.CallExpression[]) => {
-    // Find child describe or test calls within a describe block
-    const getChildDescribeOrTestCalls = (describe: ts.CallExpression): ts.CallExpression[] => {
-      // Get all descendant call expressions
-      const descendantCalls = findNodes(describe, ts.isCallExpression);
+    // The describe and test calls directly inside a describe block, not those of nested blocks
+    const getChildDescribeOrTestCalls = (describe: ts.CallExpression): ts.CallExpression[] =>
+      findNodes(describe, ts.isCallExpression).filter(
+        (call) =>
+          isDescribeOrTestCall(call) && getAncestors(call).find(isDescribeCall) === describe,
+      );
 
-      return descendantCalls.filter((call) => {
-        const isTestOrIt = isCallTo(call, [testSymbol, itSymbol]);
-        const isNestedDescribe =
-          isCallTo(call, [describeSymbol, suiteSymbol]) &&
-          getAncestors(call).find((a) => isCallTo(a, [describeSymbol, suiteSymbol])) === describe;
-
-        return (
-          (isTestOrIt || isNestedDescribe) &&
-          getAncestors(call).find((a) => isCallTo(a, [describeSymbol, suiteSymbol])) === describe
-        );
-      });
-    };
-
-    // Get the description string from a call (first argument)
     const getDescribeOrTestCallDescription = (call: ts.CallExpression): string => {
       const arg = call.arguments[0];
       if (!arg) {
@@ -117,7 +89,7 @@ export const analyzeTestFile = (project: TyproofProject, file: ts.SourceFile): A
     };
 
     for (const call of calls) {
-      if (isCallTo(call, [describeSymbol, suiteSymbol])) {
+      if (isDescribeCall(call)) {
         const description = getDescribeOrTestCallDescription(call);
         const subGroup: Group = { description, children: [] };
         extractAssertions(subGroup, getChildDescribeOrTestCalls(call));
@@ -127,15 +99,11 @@ export const analyzeTestFile = (project: TyproofProject, file: ts.SourceFile): A
 
       const description = getDescribeOrTestCallDescription(call);
 
-      // Find the function body (second argument)
       const body = call.arguments[1];
-      if (!body || (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body))) {
-        continue;
-      }
+      if (!body || (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body))) continue;
 
-      // Find expect calls in the function body
       const expectCalls = findNodes(body, ts.isCallExpression).filter((call) =>
-        isCallTo(call, expectSymbol),
+        isInvocationOf(typeChecker, call, expectSymbol),
       );
 
       const test: Test = { description, assertions: [] };
@@ -145,49 +113,26 @@ export const analyzeTestFile = (project: TyproofProject, file: ts.SourceFile): A
         const actualNode = call.typeArguments?.[0] ?? call.arguments[0];
         if (!actualNode) continue;
 
-        // Find property access (`.not.to(...)`, `.to(...)`, etc.)
-        let access: ts.PropertyAccessExpression | undefined = undefined;
-        let current: ts.Node | undefined = call;
-
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        while (current && !access) {
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-          if (current.parent && ts.isPropertyAccessExpression(current.parent)) {
-            access = current.parent;
-            break;
-          }
-          current = current.parent;
-        }
-
+        // The property access after `expect(...)`: `.to` or `.not`
+        let access = getAncestors(call).find(ts.isPropertyAccessExpression);
         if (!access) continue;
 
+        // In `.not.to(...)`, `.not` is not callable and the access that follows it is `.to`
         let not = false;
-
-        // Handle `.not` property
-        if (access.name.text === 'not') {
-          const callSignatures = typeChecker.getTypeAtLocation(access).getCallSignatures();
-          if (callSignatures.length === 0) {
-            // Find the next property access (.not.toEqual)
-            const nextAccess = access.parent;
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-            if (nextAccess && ts.isPropertyAccessExpression(nextAccess)) {
-              access = nextAccess;
-              not = true;
-            }
-          }
+        if (
+          access.name.text === 'not' &&
+          typeChecker.getTypeAtLocation(access).getCallSignatures().length === 0 &&
+          ts.isPropertyAccessExpression(access.parent)
+        ) {
+          access = access.parent;
+          not = true;
         }
 
         const toCallSignatures = typeChecker.getTypeAtLocation(access).getCallSignatures();
         if (toCallSignatures.length === 0) continue;
 
-        // Find the call to the matcher
-        let toCall: ts.CallExpression | undefined = undefined;
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        if (access.parent && ts.isCallExpression(access.parent)) {
-          toCall = access.parent;
-        }
-
-        if (!toCall) continue;
+        const toCall = access.parent;
+        if (!ts.isCallExpression(toCall)) continue;
 
         const matcher = toCall.arguments[0];
         if (!matcher) {
@@ -197,17 +142,14 @@ export const analyzeTestFile = (project: TyproofProject, file: ts.SourceFile): A
           );
         }
 
-        // Get matcher type information
+        // A matcher is a `Match` (`beAny`) or a function returning one (`equal<U>`)
         const matcherType = typeChecker.getTypeAtLocation(matcher);
         const matcherCallSignatures = matcherType.getCallSignatures();
-
-        // Get match type (either return type of matcher call or matcher type itself)
         const match =
           matcherCallSignatures.length > 0 ?
             matcherCallSignatures[0]!.getReturnType()
           : matcherType;
 
-        // Get type arguments of the match
         const typeArgs = typeChecker.getTypeArguments(match as ts.TypeReference);
 
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -218,11 +160,11 @@ export const analyzeTestFile = (project: TyproofProject, file: ts.SourceFile): A
           );
         }
 
-        // Extract matcher name and expected type
+        // `Match<Tag, T>`: the tag is a string literal type, printed with its quotes
         const matcherName = typeChecker.typeToString(typeArgs[0]!).slice(1, -1);
         const expectedType = typeArgs[1]!;
 
-        // Determine if test passed
+        // `to` returns 'pass', 'fail', or a `ToAnalyze<T>` that leaves the verdict to the analyzer
         const returnType = typeChecker.getTypeAtLocation(toCall);
         const returnTypeString = typeChecker.typeToString(returnType);
 
