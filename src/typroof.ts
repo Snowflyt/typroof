@@ -1,6 +1,6 @@
-import { loadConfig } from './config-helpers.ts';
 import type { Config } from './config.ts';
 import { TypeCheckError } from './errors/index.ts';
+import { loadConfig } from './load-config.ts';
 import type { CheckResult } from './runtime/index.ts';
 import { createTyproofProject } from './runtime/index.ts';
 
