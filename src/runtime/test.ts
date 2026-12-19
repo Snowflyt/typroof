@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import type * as ts from 'typescript';
 
-import { getExportedSymbols } from './ts-utils';
+import { getExportedSymbols } from './ts-utils.ts';
 
 /**
  * Group test cases.

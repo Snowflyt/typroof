@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-wrapper-object-types */
 
-import type { Serializer, Type } from './HKT';
-import type { Equals } from './equals';
-import type { IsAny } from './is-any';
-import type { IsNever } from './is-never';
+import type { Serializer, Type } from './HKT.ts';
+import type { Equals } from './equals.ts';
+import type { IsAny } from './is-any.ts';
+import type { IsNever } from './is-never.ts';
 
 /**
  * Custom serializers for {@linkcode Stringify}.

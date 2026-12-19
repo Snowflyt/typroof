@@ -1,4 +1,4 @@
-import type { ToAnalyze } from '../assertions/matcher';
+import type { ToAnalyze } from '../assertions/matcher.ts';
 
 /**
  * A validator is a type-level function (i.e. HKT) accepting a type and returning a boolean, error

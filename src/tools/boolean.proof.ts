@@ -1,6 +1,6 @@
 import { beFalse, beTrue, describe, equal, expect, it } from 'typroof';
 
-import type { MatchesBoolean } from './boolean';
+import type { MatchesBoolean } from './boolean.ts';
 
 describe('MatchesBoolean', () => {
   it('should return `true` for `true`, `false` or `boolean`', () => {

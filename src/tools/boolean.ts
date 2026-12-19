@@ -1,5 +1,5 @@
-import type { Equals } from './equals';
-import type { IsNever } from './is-never';
+import type { Equals } from './equals.ts';
+import type { IsNever } from './is-never.ts';
 
 /**
  * Check whether `T` is `true`, `false`, or `boolean`.

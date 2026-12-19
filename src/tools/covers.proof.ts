@@ -1,6 +1,6 @@
 import { beFalse, beTrue, describe, expect, it } from 'typroof';
 
-import type { Covers, StrictCovers } from './covers';
+import type { Covers, StrictCovers } from './covers.ts';
 
 describe('Covers', () => {
   it('should return `true` for the same types', () => {

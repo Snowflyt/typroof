@@ -1,5 +1,5 @@
-import type { IsAny } from './is-any';
-import type { IsNever } from './is-never';
+import type { IsAny } from './is-any.ts';
+import type { IsNever } from './is-never.ts';
 
 /**
  * Check whether `U` is assignable to `T`.

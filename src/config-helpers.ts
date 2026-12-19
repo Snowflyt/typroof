@@ -4,10 +4,10 @@ import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { getTsconfig } from 'get-tsconfig';
 
-import type { ValidatorRegistry } from './assertions/assert';
-import { registerAnalyzer } from './assertions/matcher';
-import type { Config } from './config';
-import { omit } from './utils/object';
+import type { ValidatorRegistry } from './assertions/assert.ts';
+import { registerAnalyzer } from './assertions/matcher.ts';
+import type { Config } from './config.ts';
+import { omit } from './utils/object.ts';
 
 const CONFIG_BASE_NAME = 'typroof.config';
 const SUPPORTED_EXTENSIONS = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'];

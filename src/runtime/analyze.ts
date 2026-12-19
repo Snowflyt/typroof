@@ -2,11 +2,11 @@ import path from 'node:path';
 
 import * as ts from 'typescript';
 
-import { AnalyzingError } from '../errors';
-import { dim } from '../utils/colors';
+import { AnalyzingError } from '../errors/index.ts';
+import { dim } from '../utils/colors.ts';
 
-import type { TyproofProject } from './project';
-import { findNodes, getAncestors, isInvocationOf } from './ts-utils';
+import type { TyproofProject } from './project.ts';
+import { findNodes, getAncestors, isInvocationOf } from './ts-utils.ts';
 
 export interface Group {
   description: string;

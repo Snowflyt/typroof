@@ -1,5 +1,5 @@
-import { bold } from '../../utils/colors';
-import { match, registerAnalyzer } from '../matcher';
+import { bold } from '../../utils/colors.ts';
+import { match, registerAnalyzer } from '../matcher.ts';
 
 /**
  * [Matcher] Expect a type to be `false`.

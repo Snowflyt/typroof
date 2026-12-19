@@ -1,6 +1,6 @@
 import { beFalse, beTrue, describe, expect, it } from 'typroof';
 
-import type { IsNever } from './is-never';
+import type { IsNever } from './is-never.ts';
 
 describe('IsNever', () => {
   it('should return `true` for `never`', () => {

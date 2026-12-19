@@ -1,6 +1,6 @@
 import { beFalse, beTrue, describe, expect, it } from 'typroof';
 
-import type { Extends, StrictExtends } from './extends';
+import type { Extends, StrictExtends } from './extends.ts';
 
 describe('Extends', () => {
   it('should evaluate to `true` for the same types', () => {

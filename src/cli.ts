@@ -3,9 +3,14 @@ import path from 'node:path';
 
 import meow from 'meow';
 
-import { registerBuiltinAnalyzers } from './assertions/assert';
-import { loadConfig } from './config-helpers';
-import { createTyproofProject, formatGroupResult, formatSummary, summary } from './runtime';
+import { registerBuiltinAnalyzers } from './assertions/assert.ts';
+import { loadConfig } from './config-helpers.ts';
+import {
+  createTyproofProject,
+  formatGroupResult,
+  formatSummary,
+  summary,
+} from './runtime/index.ts';
 
 const cli = meow(
   `

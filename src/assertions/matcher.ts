@@ -1,8 +1,8 @@
 import type * as ts from 'typescript';
 
-import type { TyproofProject } from '../runtime';
+import type { TyproofProject } from '../runtime/index.ts';
 
-import type { ValidatorRegistry } from './assert';
+import type { ValidatorRegistry } from './assert.ts';
 
 export interface ToAnalyze<T = never> {
   'typroof/ToAnalyze': T;

@@ -1,6 +1,6 @@
 import { beFalse, beTrue, describe, expect, it } from 'typroof';
 
-import type { IsAny } from './is-any';
+import type { IsAny } from './is-any.ts';
 
 describe('IsAny', () => {
   it('should return `true` for `any`', () => {

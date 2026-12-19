@@ -1,6 +1,6 @@
-export { formatGroupResult, formatSummary, summary } from './format';
-export { createTyproofProject } from './project';
-export { describe, suite, it, test } from './test';
+export { formatGroupResult, formatSummary, summary } from './format.ts';
+export { createTyproofProject } from './project.ts';
+export { describe, suite, it, test } from './test.ts';
 
-export type { CheckResult } from './check';
-export type { TyproofProject, TyproofProjectOptions } from './project';
+export type { CheckResult } from './check.ts';
+export type { TyproofProject, TyproofProjectOptions } from './project.ts';

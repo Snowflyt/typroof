@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 import type * as ts from 'typescript';
 
-import { getExportedSymbols } from '../runtime/ts-utils';
+import { getExportedSymbols } from '../runtime/ts-utils.ts';
+import type { Actual, Expected, IsNegated, Validator } from '../tools/HKT.ts';
 import type {
   Covers,
   Equals,
@@ -19,24 +20,23 @@ import type {
   StrictCovers,
   StrictExtends,
   Stringify,
-} from '../tools';
-import type { Actual, Expected, IsNegated, Validator } from '../tools/HKT';
+} from '../tools/index.ts';
 
-import { registerToBeAny } from './impl/beAny';
-import { registerToBeFalse } from './impl/beFalse';
-import { registerToBeNever } from './impl/beNever';
-import { registerToBeNull } from './impl/beNull';
-import { registerToBeNullish } from './impl/beNullish';
-import { registerToBeTrue } from './impl/beTrue';
-import { registerToBeUndefined } from './impl/beUndefined';
-import { registerToCover } from './impl/cover';
-import { registerToEqual } from './impl/equal';
-import { registerToError } from './impl/error';
-import { registerToExtend } from './impl/extend';
-import { registerToMatchBoolean } from './impl/matchBoolean';
-import { registerToStrictCover } from './impl/strictCover';
-import { registerToStrictExtend } from './impl/strictExtend';
-import type { Match, ToAnalyze } from './matcher';
+import { registerToBeAny } from './impl/beAny.ts';
+import { registerToBeFalse } from './impl/beFalse.ts';
+import { registerToBeNever } from './impl/beNever.ts';
+import { registerToBeNull } from './impl/beNull.ts';
+import { registerToBeNullish } from './impl/beNullish.ts';
+import { registerToBeTrue } from './impl/beTrue.ts';
+import { registerToBeUndefined } from './impl/beUndefined.ts';
+import { registerToCover } from './impl/cover.ts';
+import { registerToEqual } from './impl/equal.ts';
+import { registerToError } from './impl/error.ts';
+import { registerToExtend } from './impl/extend.ts';
+import { registerToMatchBoolean } from './impl/matchBoolean.ts';
+import { registerToStrictCover } from './impl/strictCover.ts';
+import { registerToStrictExtend } from './impl/strictExtend.ts';
+import type { Match, ToAnalyze } from './matcher.ts';
 
 /**
  * Register all built-in analyzers.

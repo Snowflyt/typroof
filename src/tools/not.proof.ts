@@ -1,6 +1,6 @@
 import { beFalse, beTrue, describe, equal, expect, it } from 'typroof';
 
-import type { Not } from './not';
+import type { Not } from './not.ts';
 
 describe('Not', () => {
   it('should invert a boolean', () => {

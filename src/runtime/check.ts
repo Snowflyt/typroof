@@ -1,11 +1,11 @@
 import * as ts from 'typescript';
 
-import type { AnalyzerMeta } from '../assertions/matcher';
-import { analyzers } from '../assertions/matcher';
-import { MatchingError } from '../errors';
+import type { AnalyzerMeta } from '../assertions/matcher.ts';
+import { analyzers } from '../assertions/matcher.ts';
+import { MatchingError } from '../errors/index.ts';
 
-import type { AnalyzeResult, Assertion, Group, Test } from './analyze';
-import type { TyproofProject } from './project';
+import type { AnalyzeResult, Assertion, Group, Test } from './analyze.ts';
+import type { TyproofProject } from './project.ts';
 
 export interface GroupResult {
   description: string;

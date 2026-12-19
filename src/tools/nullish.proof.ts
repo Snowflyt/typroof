@@ -1,6 +1,6 @@
 import { beFalse, beTrue, describe, expect, it } from 'typroof';
 
-import type { IsNull, IsNullish, IsUndefined } from './nullish';
+import type { IsNull, IsNullish, IsUndefined } from './nullish.ts';
 
 describe('IsUndefined', () => {
   it('should return `true` for `undefined`', () => {

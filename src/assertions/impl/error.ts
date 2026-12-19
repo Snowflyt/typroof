@@ -1,7 +1,7 @@
 import * as ts from 'typescript';
 
-import { bold } from '../../utils/colors';
-import { match, registerAnalyzer } from '../matcher';
+import { bold } from '../../utils/colors.ts';
+import { match, registerAnalyzer } from '../matcher.ts';
 
 /**
  * [Matcher] Expect a pre emitted diagnostic between the start and end of the given type.

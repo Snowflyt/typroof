@@ -1,6 +1,6 @@
-import { bold, dim, gray, green, red, yellow } from '../utils/colors';
+import { bold, dim, gray, green, red, yellow } from '../utils/colors.ts';
 
-import type { GroupResult, TestResult } from './check';
+import type { GroupResult, TestResult } from './check.ts';
 
 const formatTestResult = (test: TestResult, indent: number): string => {
   let result = '';

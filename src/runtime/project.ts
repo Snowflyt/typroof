@@ -3,13 +3,13 @@ import path from 'node:path';
 import { globSync } from 'tinyglobby';
 import * as ts from 'typescript';
 
-import { getExpectSymbol } from '../assertions/assert';
-import { blue, cyan, gray, green, red, yellow } from '../utils/colors';
+import { getExpectSymbol } from '../assertions/assert.ts';
+import { blue, cyan, gray, green, red, yellow } from '../utils/colors.ts';
 
-import { analyzeTestFile } from './analyze';
-import type { CheckResult } from './check';
-import { checkAnalyzeResult } from './check';
-import { getTestSymbols } from './test';
+import { analyzeTestFile } from './analyze.ts';
+import type { CheckResult } from './check.ts';
+import { checkAnalyzeResult } from './check.ts';
+import { getTestSymbols } from './test.ts';
 
 /**
  * A Typroof project.

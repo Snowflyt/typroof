@@ -3,13 +3,13 @@ export type {
   StringifyOptions,
   StringifyOptionsDefault,
   StringifySerializerRegistry,
-} from './stringify';
+} from './stringify.ts';
 
-export type * from './boolean';
-export type * from './covers';
-export type * from './equals';
-export type * from './extends';
-export type * from './is-any';
-export type * from './is-never';
-export type * from './not';
-export type * from './nullish';
+export type * from './boolean.ts';
+export type * from './covers.ts';
+export type * from './equals.ts';
+export type * from './extends.ts';
+export type * from './is-any.ts';
+export type * from './is-never.ts';
+export type * from './not.ts';
+export type * from './nullish.ts';

@@ -1,7 +1,7 @@
-import { bold } from '../../utils/colors';
-import { match, registerAnalyzer } from '../matcher';
+import { bold } from '../../utils/colors.ts';
+import { match, registerAnalyzer } from '../matcher.ts';
 
-import type { strictCover } from './strictCover';
+import type { strictCover } from './strictCover.ts';
 
 /**
  * [Matcher] Expect the given type to be assignable to the type (i.e. the given type should be a

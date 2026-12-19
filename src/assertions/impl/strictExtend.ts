@@ -1,7 +1,7 @@
-import { bold } from '../../utils/colors';
-import { match, registerAnalyzer } from '../matcher';
+import { bold } from '../../utils/colors.ts';
+import { match, registerAnalyzer } from '../matcher.ts';
 
-import type { extend } from './extend';
+import type { extend } from './extend.ts';
 
 /**
  * [Matcher] Like {@link extend}, but fails if either type is `never` or `any`.

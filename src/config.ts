@@ -1,5 +1,5 @@
-import type { Plugin } from './plugin';
-import type { TyproofProjectOptions } from './runtime';
+import type { Plugin } from './plugin.ts';
+import type { TyproofProjectOptions } from './runtime/index.ts';
 
 /**
  * The typroof config.

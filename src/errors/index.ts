@@ -1,2 +1,2 @@
-export * from './AnalyzingError';
-export * from './MatchingError';
+export * from './AnalyzingError.ts';
+export * from './MatchingError.ts';

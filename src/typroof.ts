@@ -1,10 +1,10 @@
 import path from 'node:path';
 
-import { registerBuiltinAnalyzers } from './assertions/assert';
-import type { Config } from './config';
-import { loadConfig } from './config-helpers';
-import type { CheckResult } from './runtime';
-import { createTyproofProject } from './runtime';
+import { registerBuiltinAnalyzers } from './assertions/assert.ts';
+import { loadConfig } from './config-helpers.ts';
+import type { Config } from './config.ts';
+import type { CheckResult } from './runtime/index.ts';
+import { createTyproofProject } from './runtime/index.ts';
 
 class TypeCheckError extends Error {
   public readonly messages: readonly string[];

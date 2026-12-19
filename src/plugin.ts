@@ -1,5 +1,5 @@
-import type { ValidatorRegistry } from './assertions/assert';
-import type { Analyzer, Match } from './assertions/matcher';
+import type { ValidatorRegistry } from './assertions/assert.ts';
+import type { Analyzer, Match } from './assertions/matcher.ts';
 
 export interface Plugin {
   name: string;
@@ -19,13 +19,13 @@ export interface Plugin {
 // It is also defined in `./assertions/matcher.ts` to avoid circular dependency.
 export const match = <Tag extends keyof ValidatorRegistry, T = never>() => ({}) as Match<Tag, T>;
 
-export type { ValidatorRegistry } from './assertions/assert';
-export type { Analyzer, AnalyzerMeta, Match, ToAnalyze } from './assertions/matcher';
+export type { ValidatorRegistry } from './assertions/assert.ts';
+export type { Analyzer, AnalyzerMeta, Match, ToAnalyze } from './assertions/matcher.ts';
 
 export type {
   Stringify,
   StringifyOptions,
   StringifyOptionsDefault,
   StringifySerializerRegistry,
-} from './tools';
-export type * from './tools/HKT';
+} from './tools/index.ts';
+export type * from './tools/HKT.ts';
