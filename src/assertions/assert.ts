@@ -1,4 +1,3 @@
-import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type * as ts from 'typescript';
@@ -285,17 +284,8 @@ export function expect<T>(t?: T): Expect<T> {
   };
 }
 
-const currentFilePathName = (() => {
-  let result: string;
-  try {
-    result = __filename;
-  } catch (error) {
-    result = fileURLToPath(import.meta.url);
-  }
-  if (path.extname(result) === '.js')
-    result = path.join(path.dirname(result), path.basename(result, '.js') + '.d.ts');
-  return result;
-})();
+// The TypeScript program sees the source in development and the declaration file once built
+const currentFilePathName = fileURLToPath(import.meta.url).replace(/\.js$/, '.d.ts');
 
 export const getExpectSymbol = ({
   program,
