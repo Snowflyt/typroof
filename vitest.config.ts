@@ -8,4 +8,8 @@ export default defineConfig({
       typroof: path.resolve(import.meta.dirname, 'src'),
     },
   },
+  test: {
+    // Each run of Typroof type checks a project
+    testTimeout: 60_000,
+  },
 });

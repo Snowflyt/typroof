@@ -29,5 +29,7 @@
       "typroof": ["./src/index.ts"]
     }
   },
-  "include": ["src", "test"]
+  "include": ["src", "test"],
+  // The fixtures are projects of their own, with errors on purpose
+  "exclude": ["test/fixtures"]
 }

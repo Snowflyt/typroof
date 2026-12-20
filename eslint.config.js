@@ -10,6 +10,7 @@ import sortDestructureKeys from 'eslint-plugin-sort-destructure-keys';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
+  { ignores: ['test/fixtures/'] },
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
