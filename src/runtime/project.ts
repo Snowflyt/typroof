@@ -7,6 +7,7 @@ import { builtinAnalyzers, getExpectSymbol } from '../assertions/assert.ts';
 import type { Analyzer } from '../assertions/matcher.ts';
 import { TyproofError } from '../errors/index.ts';
 import type { Plugin } from '../plugin.ts';
+import { withColors } from '../utils/color-context.ts';
 import { blue, cyan, gray, green, red, yellow } from '../utils/colors.ts';
 
 import { analyzeTestFile } from './analyze.ts';
@@ -82,6 +83,11 @@ export interface TyproofProjectOptions {
    * Plugins that add matchers.
    */
   plugins?: readonly Plugin[];
+  /**
+   * Whether to include ANSI color codes in check results and type check messages.
+   * @default false
+   */
+  colors?: boolean;
 }
 
 /**
@@ -112,6 +118,7 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
   const {
     check = false,
     checkFiles: checkFilesGlob,
+    colors = false,
     compilerOptions = {},
     cwd = process.cwd(),
     plugins = [],
@@ -210,35 +217,37 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
 
     analyzers,
 
-    performTypeCheck: (file) => {
-      const messages: string[] = [];
-      for (const diagnostic of ts.getPreEmitDiagnostics(program, file)) {
-        // For compatibility with composite projects
-        if (diagnostic.code === 6307) continue; // Ignore TS6307: File is not listed in the project
+    performTypeCheck: (file) =>
+      withColors(colors, () => {
+        const messages: string[] = [];
+        for (const diagnostic of ts.getPreEmitDiagnostics(program, file)) {
+          // For compatibility with composite projects
+          if (diagnostic.code === 6307) continue; // Ignore TS6307: File is not listed in the project
 
-        if (diagnostic.file) {
-          const { character, line } = ts.getLineAndCharacterOfPosition(
-            diagnostic.file,
-            diagnostic.start!,
-          );
-          const message =
-            `${cyan(diagnostic.file.fileName)}:${yellow(String(line + 1))}:${yellow(String(character + 1))} - ` +
-            `${
-              diagnostic.category === ts.DiagnosticCategory.Error ? red('error')
-              : diagnostic.category === ts.DiagnosticCategory.Warning ? yellow('warning')
-              : diagnostic.category === ts.DiagnosticCategory.Suggestion ? blue('suggestion')
-              : green('message')
-            } ` +
-            `${gray('TS' + diagnostic.code)}: ` +
-            ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
-          messages.push(message);
-        } else {
-          messages.push(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
+          if (diagnostic.file) {
+            const { character, line } = ts.getLineAndCharacterOfPosition(
+              diagnostic.file,
+              diagnostic.start!,
+            );
+            const message =
+              `${cyan(diagnostic.file.fileName)}:${yellow(String(line + 1))}:${yellow(String(character + 1))} - ` +
+              `${
+                diagnostic.category === ts.DiagnosticCategory.Error ? red('error')
+                : diagnostic.category === ts.DiagnosticCategory.Warning ? yellow('warning')
+                : diagnostic.category === ts.DiagnosticCategory.Suggestion ? blue('suggestion')
+                : green('message')
+              } ` +
+              `${gray('TS' + diagnostic.code)}: ` +
+              ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n');
+            messages.push(message);
+          } else {
+            messages.push(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
+          }
         }
-      }
-      return messages;
-    },
-    checkTestFile: (file) => checkAnalyzeResult(analyzeTestFile(project, file)),
+        return messages;
+      }),
+    checkTestFile: (file) =>
+      withColors(colors, () => checkAnalyzeResult(analyzeTestFile(project, file))),
   };
 
   return project;

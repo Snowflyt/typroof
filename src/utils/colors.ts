@@ -3,18 +3,15 @@
  * https://github.com/sindresorhus/yoctocolors/blob/366d515357373a0d6c1494ca08d541f0f80ceb61/base.js
  */
 
-import tty from 'node:tty';
-
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-const hasColors = tty?.WriteStream?.prototype?.hasColors?.() ?? false;
+import { colorScope, terminalHasColors } from './color-context.ts';
 
 const format = (open: number, close: number): ((input: string) => string) => {
-  if (!hasColors) return (input) => input;
-
   const openCode = `\u001B[${open}m`;
   const closeCode = `\u001B[${close}m`;
 
   return (input) => {
+    if (!(colorScope.getStore() ?? terminalHasColors)) return input;
+
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-conversion
     const string = input + '';
     let index = string.indexOf(closeCode);

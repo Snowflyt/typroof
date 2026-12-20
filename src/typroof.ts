@@ -16,6 +16,11 @@ export interface TyproofOptions extends Config {
    */
   cwd?: string;
   /**
+   * Whether to include ANSI color codes in check results and type check messages.
+   * @default false
+   */
+  colors?: boolean;
+  /**
    * The path to the config file, or `false` to not load one.
    * @default The `typroof.config.{ts,mts,cts,js,mjs,cjs}` file in `cwd`, if there is one
    */
@@ -31,7 +36,7 @@ export interface TyproofOptions extends Config {
  * @throws {TypeCheckError} If the type check fails.
  */
 export async function typroof(options: TyproofOptions = {}): Promise<CheckResult[]> {
-  const { config: configPath, cwd = process.cwd(), ...overrides } = options;
+  const { colors, config: configPath, cwd = process.cwd(), ...overrides } = options;
 
   const config = configPath === false ? {} : await loadConfig({ cwd, configPath });
   const project = createTyproofProject({
@@ -40,6 +45,7 @@ export async function typroof(options: TyproofOptions = {}): Promise<CheckResult
       Object.entries<unknown>(overrides).filter(([, value]) => value !== undefined),
     ) as Partial<Config>),
     cwd,
+    colors,
     plugins: (config.plugins ?? []).concat(overrides.plugins ?? []),
   });
 

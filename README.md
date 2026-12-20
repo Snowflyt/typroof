@@ -389,7 +389,7 @@ console.log(
 
 ### API Options
 
-The `typroof()` function accepts the same options available in the configuration file, plus the `cwd` and `config` options:
+The `typroof()` function accepts the same options available in the configuration file, plus the `cwd`, `config` and `colors` options:
 
 ```typescript
 // Run with custom options
@@ -401,6 +401,7 @@ const results = await typroof({
   // Additional API-only options
   cwd: '/path/to/project', // Custom working directory
   config: 'typroof.ci.config.ts', // Custom config file, or `false` to not load one
+  colors: true, // Include ANSI color codes in results and type check messages
 });
 ```
 
@@ -410,6 +411,8 @@ The `cwd` option sets the base directory for:
 - Resolving relative paths and globs in the options and in your configuration.
 
 If not provided, `cwd` defaults to `process.cwd()`.
+
+`colors` defaults to `false`, so the results are plain text. The CLI turns it on when the terminal supports colors.
 
 An option given to `typroof()` takes priority over the same option in the config file. `plugins` is the exception: they are added to the plugins of the config file.
 

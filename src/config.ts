@@ -3,7 +3,7 @@ import type { TyproofProjectOptions } from './runtime/index.ts';
 /**
  * The typroof config.
  */
-export interface Config extends Omit<TyproofProjectOptions, 'cwd'> {}
+export interface Config extends Omit<TyproofProjectOptions, 'colors' | 'cwd'> {}
 
 /**
  * Define a typroof config.

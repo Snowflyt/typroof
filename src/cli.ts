@@ -5,6 +5,7 @@ import { TypeCheckError, TyproofError } from './errors/index.ts';
 import type { CheckResult } from './runtime/index.ts';
 import { formatGroupResult, formatSummary, summary } from './runtime/index.ts';
 import { typroof } from './typroof.ts';
+import { terminalHasColors } from './utils/color-context.ts';
 
 const cli = meow(
   `
@@ -80,6 +81,7 @@ let results: CheckResult[];
 try {
   results = await typroof({
     cwd: cli.input[0] ?? process.cwd(),
+    colors: terminalHasColors,
     config,
     testFiles: testFiles?.length ? testFiles : undefined,
     tsConfigFilePath,
