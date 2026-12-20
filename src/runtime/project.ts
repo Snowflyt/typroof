@@ -160,16 +160,11 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
 
   // Find test files
   const testFilePaths = globSync(testFileGlobs, { cwd, absolute: true, ignore: 'node_modules/**' });
-  if (testFilePaths.length === 0)
-    throw new TyproofError(`No test files match ${JSON.stringify(testFileGlobs)} in "${cwd}"`);
-
   const checkFilePaths =
     !check ? []
     : checkFilesGlob && checkFilesGlob.length > 0 ?
       globSync(checkFilesGlob, { cwd, absolute: true, ignore: 'node_modules/**' })
     : testFilePaths;
-  if (check && checkFilesGlob && checkFilesGlob.length > 0 && checkFilePaths.length === 0)
-    throw new TyproofError(`No files to check match ${JSON.stringify(checkFilesGlob)} in "${cwd}"`);
 
   // Create program
   // Declaration files listed in tsconfig.json (e.g., `global.d.ts`) may declare globals used by
@@ -184,14 +179,25 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
     configFileParsingDiagnostics: parsedConfig.errors.filter((error) => error.code !== 18003),
   });
 
-  const typeChecker = program.getTypeChecker();
-  const diagnostics = ts.getPreEmitDiagnostics(program);
+  // A matched file that TypeScript does not load (e.g., a `.js` file without `allowJs`) is left out
   const testFiles = program
     .getSourceFiles()
     .filter((file) => testFilePaths.includes(file.fileName));
+  if (testFiles.length === 0)
+    throw new TyproofError(
+      `No test files that TypeScript can load match ${JSON.stringify(testFileGlobs)} in "${cwd}"`,
+    );
+  // Without `checkFiles`, the test files loaded above are checked, so this only fails with it
   const checkFiles = program
     .getSourceFiles()
     .filter((file) => checkFilePaths.includes(file.fileName));
+  if (check && checkFiles.length === 0)
+    throw new TyproofError(
+      `No files to check that TypeScript can load match ${JSON.stringify(checkFilesGlob)} in "${cwd}"`,
+    );
+
+  const typeChecker = program.getTypeChecker();
+  const diagnostics = ts.getPreEmitDiagnostics(program);
 
   // Get symbols
   const expectSymbol = getExpectSymbol({ program, typeChecker });
