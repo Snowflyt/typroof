@@ -46,6 +46,7 @@ const cli = meow(
          Duration  19ms
 `,
   {
+    booleanDefault: undefined,
     flags: {
       files: {
         type: 'string',
@@ -62,7 +63,6 @@ const cli = meow(
       },
       check: {
         type: 'boolean',
-        default: false,
       },
       checkFiles: {
         type: 'string',
@@ -73,7 +73,7 @@ const cli = meow(
   },
 );
 
-const { checkFiles, config, files: testFiles, project: tsConfigFilePath } = cli.flags;
+const { check, checkFiles, config, files: testFiles, project: tsConfigFilePath } = cli.flags;
 
 const startedAt = new Date();
 let results: CheckResult[];
@@ -83,7 +83,7 @@ try {
     config,
     testFiles: testFiles?.length ? testFiles : undefined,
     tsConfigFilePath,
-    check: cli.flags.check || undefined,
+    check,
     checkFiles: checkFiles?.length ? checkFiles : undefined,
   });
 } catch (error) {
