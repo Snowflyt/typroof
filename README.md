@@ -617,78 +617,43 @@ export const errorPlugin = (): Plugin => ({
         return start >= nodeStart && end <= nodeEnd;
       });
 
-      // Find @ts-expect-error comments that apply to this expression
-      const findTSExpectError = () => {
-        const sourceText = sourceFile.text;
-
-        // 1. Check for leading comments directly before the statement
-        const leadingComments =
-          ts.getLeadingCommentRanges(sourceText, statement.getFullStart()) || [];
-
-        // 2. Find any internal comments within the statement’s full text range
-        // This helps with multi-line expressions that have inline comments
-        const statementStart = statement.getFullStart();
-        const statementEnd = statement.getEnd();
-        const statementText = sourceText.substring(statementStart, statementEnd);
-
-        // Track all potential comment positions
-        const commentPositions: { start: number; end: number }[] = [
-          ...leadingComments.map((c) => ({ start: c.pos, end: c.end })),
-        ];
-
-        // Scan the statement for possible comment starts
-        let pos = 0;
-        while (pos < statementText.length) {
-          // Look for // comments
-          if (statementText.substring(pos, pos + 2) === '//') {
-            const startPos = statementStart + pos;
-            let endPos = statementText.indexOf('\n', pos);
-            if (endPos === -1) endPos = statementText.length;
-            commentPositions.push({
-              start: startPos,
-              end: statementStart + endPos,
-            });
-            pos = endPos + 1;
-            continue;
-          }
-
-          // Look for /* */ comments
-          if (statementText.substring(pos, pos + 2) === '/*') {
-            const startPos = statementStart + pos;
-            const endPos = statementText.indexOf('*/', pos);
-            if (endPos !== -1) {
-              commentPositions.push({
-                start: startPos,
-                end: statementStart + endPos + 2,
-              });
-              pos = endPos + 2;
-              continue;
-            }
-          }
-
-          pos++;
-        }
-
-        // Check all comment positions for @ts-expect-error
-        for (const { end, start } of commentPositions) {
-          const commentText = sourceText.substring(start, end);
-          if (commentText.includes('@ts-expect-error')) {
-            // Ensure this @ts-expect-error is not already used by checking
-            // if there’s a diagnostic that starts at this exact position
-            const isUnused = !diagnostics.some(
-              (d) => d.start === start && d.code === 2578, // TypeScript’s code for @ts-expect-error
-            );
-            if (isUnused) return true;
-          }
-        }
-
-        return false;
+      // A `@ts-expect-error` comment that TypeScript does not report as unused suppressed an error
+      const isUsedDirective = ({ end, kind, pos }: ts.CommentRange) => {
+        // TypeScript reads the directive from the last line of the comment and reports an unused
+        // one (TS2578) at the start of that line
+        const lastLine = sourceFile.text
+          .slice(pos, end)
+          .split(/[\n\r\u2028\u2029]/)
+          .pop()!;
+        const directive =
+          kind === ts.SyntaxKind.SingleLineCommentTrivia ?
+            /^\/\/\/?\s*@ts-expect-error/
+          : /^[*/]*\s*@ts-expect-error/;
+        return (
+          directive.test(lastLine.trimStart()) &&
+          !diagnostics.some((d) => d.start === end - lastLine.length && d.code === 2578)
+        );
       };
 
-      // Check if error is triggered either by diagnostic or @ts-expect-error
-      const triggeredError = !!diagnostic || findTSExpectError();
+      // Look for such comments before each token of the statement. Comments exist only between
+      // tokens, so text inside a string, a regular expression or JSX that looks like a comment is
+      // not one.
+      const hasUsedDirective = (node: ts.Node): boolean => {
+        if (ts.isJSDoc(node) || ts.isJsxText(node)) return false;
+        if (node.kind > ts.SyntaxKind.LastToken)
+          return node.getChildren(sourceFile).some(hasUsedDirective);
 
-      if (not ? triggeredError : !triggeredError) {
+        const pos = node.getFullStart();
+        // Comments on the line where the trivia starts are trailing ones, the rest are leading ones
+        return [
+          ...(ts.getTrailingCommentRanges(sourceFile.text, pos) ?? []),
+          ...(ts.getLeadingCommentRanges(sourceFile.text, pos) ?? []),
+        ].some(isUsedDirective);
+      };
+
+      const triggeredError = !!diagnostic || hasUsedDirective(statement);
+
+      if (triggeredError === not) {
         const actualText = bold(actual.text);
         throw (
           `Expect ${actualText} ${not ? 'not ' : ''}to trigger error, ` +
