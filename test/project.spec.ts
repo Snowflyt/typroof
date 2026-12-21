@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import type { Plugin } from 'typroof';
-import typroof from 'typroof';
+import typroof, { createTyproofProject } from 'typroof';
 
 const cwd = path.join(import.meta.dirname, 'fixtures/project');
 
@@ -59,6 +59,12 @@ describe('Files', () => {
         message: expect.stringMatching(/^No files to check/),
       }),
     );
+  });
+
+  // On Windows, TypeScript names `b.proof.ts` as `a.proof.ts` imports it, `B.proof.ts`
+  it('should find test files imported with different case', () => {
+    const project = createTyproofProject({ cwd, testFiles: 'case/*.proof.ts' });
+    expect(project.testFiles).toHaveLength(2);
   });
 });
 

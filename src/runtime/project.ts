@@ -179,18 +179,21 @@ export function createTyproofProject(options: TyproofProjectOptions = {}): Typro
     configFileParsingDiagnostics: parsedConfig.errors.filter((error) => error.code !== 18003),
   });
 
-  // A matched file that TypeScript does not load (e.g., a `.js` file without `allowJs`) is left out
-  const testFiles = program
-    .getSourceFiles()
-    .filter((file) => testFilePaths.includes(file.fileName));
+  // A matched file that TypeScript does not load (e.g., a `.js` file without `allowJs`) is left out.
+  // TypeScript names a file as it was first imported (e.g., `B.ts` for `b.ts` on Windows), so let
+  // TypeScript find the matched paths instead of comparing names.
+  const loadedFiles = (paths: readonly string[]) => {
+    const files = new Set(paths.map((fileName) => program.getSourceFile(fileName)));
+    return program.getSourceFiles().filter((file) => files.has(file));
+  };
+
+  const testFiles = loadedFiles(testFilePaths);
   if (testFiles.length === 0)
     throw new TyproofError(
       `No test files that TypeScript can load match ${JSON.stringify(testFileGlobs)} in "${cwd}"`,
     );
   // Without `checkFiles`, the test files loaded above are checked, so this only fails with it
-  const checkFiles = program
-    .getSourceFiles()
-    .filter((file) => checkFilePaths.includes(file.fileName));
+  const checkFiles = loadedFiles(checkFilePaths);
   if (check && checkFiles.length === 0)
     throw new TyproofError(
       `No files to check that TypeScript can load match ${JSON.stringify(checkFilesGlob)} in "${cwd}"`,
