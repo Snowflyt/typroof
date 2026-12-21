@@ -717,4 +717,6 @@ test('foo', () => {
 });
 ```
 
+List `typroof` in the `peerDependencies` of your plugin, not in its `dependencies`, so the plugin shares the same copy of Typroof as its users.
+
 You can try a live demo of creating a plugin [here](https://githubbox.com/Snowflyt/typroof/tree/main/examples/simple-plugin).
